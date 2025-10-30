@@ -26,3 +26,4 @@ packages/*/src/**/*.js
 # Environment variants
 .env.local
 .env*.local
+*.bak.from_fix_*
