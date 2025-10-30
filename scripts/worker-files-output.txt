@@ -1,0 +1,21 @@
+===================================
+WORKER FILES DUMP
+===================================
+
+⚠️  FILE NOT FOUND: apps/worker/src/worker.ts
+
+⚠️  FILE NOT FOUND: apps/worker/src/http-server.ts
+
+⚠️  FILE NOT FOUND: apps/worker/src/chatbot/index.ts
+
+⚠️  FILE NOT FOUND: apps/worker/src/chatbot/embeddings.ts
+
+⚠️  FILE NOT FOUND: apps/worker/src/chatbot/pdfProcessor.ts
+
+⚠️  FILE NOT FOUND: apps/worker/src/chatbot/knowledgeBase.ts
+
+⚠️  FILE NOT FOUND: apps/worker/package.json
+
+===================================
+END OF DUMP
+===================================

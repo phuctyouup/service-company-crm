@@ -1,0 +1,33 @@
+{
+  "name": "customer-portal",
+  "private": true,
+  "version": "0.0.0",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "lint": "eslint . --ext .ts,.tsx,.js,.jsx",
+    "format": "prettier --write ."
+  },
+  "devDependencies": {
+    "@prisma/client": "6.17.1",
+    "@types/cookie-parser": "^1.4.9",
+    "@types/express": "^5.0.3",
+    "@types/node": "^24.9.1",
+    "eslint": "^9.38.0",
+    "prettier": "^2.8.0",
+    "prisma": "^6.17.1",
+    "ts-node": "^10.9.2",
+    "turbo": "^1.7.0",
+    "typescript": "^5.9.3"
+  },
+  "dependencies": {
+    "minio": "^8.0.6"
+  },
+  "prisma": {
+    "schema": "prisma/schema.prisma"
+  }
+}

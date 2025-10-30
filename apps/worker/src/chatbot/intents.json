@@ -1,0 +1,26 @@
+{
+  "greetings": {
+    "intents": [
+      {
+        "patterns": ["hi", "hello", "hey", "good morning", "good afternoon"],
+        "responses": ["Hello! I'm Betty, your plumbing assistant. How can I help you today?", "Hi there! What plumbing questions can I answer for you?"]
+      }
+    ]
+  },
+  "scheduling": {
+    "intents": [
+      {
+        "patterns": ["what time", "when are you coming", "arrival time", "eta", "schedule appointment"],
+        "responses": ["Our crew arrives between 8:00–8:30 AM. We confirm the evening before.", "Please call (555) 123-4567 to schedule."]
+      }
+    ]
+  },
+  "materials": {
+    "intents": [
+      {
+        "patterns": ["what pipes", "pex material", "what kind of pipes", "what type of pipes"],
+        "responses": ["We use premium PEX-A tubing with brass fittings. It's flexible and corrosion resistant."]
+      }
+    ]
+  }
+}

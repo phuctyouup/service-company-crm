@@ -1,0 +1,22 @@
+{
+  "name": "worker",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "ts-node-dev --respawn src/worker.ts"
+  },
+  "dependencies": {
+    "@app/shared": "workspace:*",
+    "@huggingface/inference": "^4.12.0",
+    "@prisma/client": "^6.17.1",
+    "bullmq": "^1.71.0",
+    "fuzzball": "^2.2.3",
+    "ioredis": "^5.3.2",
+    "pdf-parse": "^2.4.5"
+  },
+  "devDependencies": {
+    "@types/node": "^24.9.1",
+    "ts-node-dev": "^2.0.0",
+    "typescript": "^5.4.0"
+  }
+}
