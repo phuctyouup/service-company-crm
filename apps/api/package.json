@@ -5,10 +5,12 @@
   "main": "dist/index.js",
   "scripts": {
     "dev": "ts-node-dev --respawn --transpile-only src/server.ts",
-    "build": "tsc -p tsconfig.json",
-    "start": "node dist/index.js"
+    "test": "test-db.ts"
   },
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/index.js",
   "dependencies": {
+    "@app/shared": "workspace:*",
     "@huggingface/inference": "^4.13.0",
     "@prisma/client": "^6.17.1",
     "@types/cors": "^2.8.19",
@@ -28,5 +30,16 @@
     "@types/node": "^24.9.1",
     "ts-node-dev": "^2.0.0",
     "typescript": "^5.4.0"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+    "peerDependencyRules": {
+      "ignoreMissing": [
+        "webpack",
+        "@parcel/watcher"
+      ]
+    }
   }
-}
+
+

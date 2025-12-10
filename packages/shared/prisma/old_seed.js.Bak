@@ -1,0 +1,168 @@
+const { PrismaClient } = require('@prisma/client');
+const prisma = new PrismaClient();
+
+async function main() {
+  console.log('Clearing existing data...');
+  
+  await prisma.chatLog.deleteMany();
+  await prisma.intent.deleteMany();
+  await prisma.knowledgeChunk.deleteMany();
+  await prisma.customerChecklist.deleteMany();
+  await prisma.checklistTemplate.deleteMany();
+  await prisma.document.deleteMany();
+  await prisma.order.deleteMany();
+  await prisma.passwordResetToken.deleteMany();
+  await prisma.customer.deleteMany();
+  await prisma.user.deleteMany();
+
+  console.log('Creating users and customers...');
+
+  const users = [
+    { email: 'hiccks@gmail.com', name: 'Phil User1', phone: '714-555-5555', address: '123 Main St, Westminster, CA 92683' },
+    { email: 'phuctyouup@gmail.com', name: 'Phil User2', phone: '714-555-1212', address: '124 Main St, Westminster, CA 92683' },
+    { email: 'hiccks@live.com', name: 'Phil User3', phone: '949-555-1212', address: '125 Main St, Westminster, CA 92683' },
+    { email: 'philhicks@aol.com', name: 'Phil User4', phone: '909-555-1212', address: '126 Main St, Westminster, CA 92683' },
+    { email: 'philiphicks@aol.com', name: 'Phil User5', phone: '213-555-1212', address: '127 Main St, Westminster, CA 92683' },
+  ];
+
+  for (let i = 0; i < users.length; i++) {
+    const userData = users[i];
+    
+    const user = await prisma.user.create({
+      data: {
+        email: userData.email,
+        passwordHash: '$2b$10$abcdefghijklmnopqrstuvwxyz123456',
+        role: 'customer',
+      },
+    });
+
+    const customer = await prisma.customer.create({
+      data: {
+        name: userData.name,
+        email: userData.email,
+        role: 'customer',
+        userId: user.id,
+        workHistory: {
+          address: userData.address,
+          phone: userData.phone,
+          projectType: 'Solar Installation',
+          startDate: new Date().toISOString(),
+        },
+      },
+    });
+
+    console.log('Created:', userData.name, '- ID:', customer.id);
+
+    const doc1 = await prisma.document.create({
+      data: {
+        customerId: customer.id,
+        title: 'Solar Installation Contract',
+        s3Key: `contracts/${customer.id}/contract_001.pdf`,
+        mimeType: 'application/pdf',
+        type: 'contract',
+      },
+    });
+
+    await prisma.document.create({
+      data: {
+        customerId: customer.id,
+        title: 'Deposit Receipt',
+        s3Key: `receipts/${customer.id}/receipt_001.pdf`,
+        mimeType: 'application/pdf',
+        type: 'receipt',
+      },
+    });
+
+    await prisma.document.create({
+      data: {
+        customerId: customer.id,
+        title: 'Project Specifications',
+        s3Key: `specs/${customer.id}/specs_001.pdf`,
+        mimeType: 'application/pdf',
+        type: 'specification',
+      },
+    });
+
+    const name = userData.name;
+    const email = userData.email;
+    const phone = userData.phone;
+    const address = userData.address;
+    const custId = customer.id;
+
+    // Enhanced knowledge chunks with identity info
+    const knowledgeChunks = [
+      `My name is ${name}. My customer ID is ${custId}. My email is ${email}. My phone number is ${phone}. My installation address is ${address}.`,
+      `Solar installation contract for ${name} at ${address}. Total system size: 8.5kW. Installation scheduled for next month. Total cost: $25,000 with 10% deposit already paid.`,
+      `Customer ${name} has paid the 10% deposit of $2,500. Progress payment of 80% ($20,000) is due upon installation completion. Final payment of 10% ($2,500) is due after final inspection passes.`,
+      `Project specifications: 20 solar panels at 400W each. System includes microinverters, real-time monitoring system, and comprehensive 25-year warranty. Estimated annual production: 12,000 kWh. Expected return on investment: 7-8 years.`,
+      `Installation details: Crew of 2 certified technicians scheduled. Expected duration: 2-3 days. All permits have been obtained. HOA approval received. Utility interconnection application has been submitted and pending approval.`,
+      `Contact information: Customer ${name} prefers email contact at ${email}. Phone: ${phone}. Best time to call: weekday afternoons between 2-5 PM.`,
+      `Project address: ${address}. This is a residential property with optimal south-facing roof exposure. Site inspection completed with no structural concerns identified.`,
+    ];
+
+    for (const content of knowledgeChunks) {
+      const embedding = Array.from({ length: 384 }, () => Math.random() * 2 - 1);
+      await prisma.knowledgeChunk.create({
+        data: {
+          documentId: doc1.id,
+          customerId: customer.id,
+          content: content,
+          source: 'Customer Records',
+          embedding: embedding,
+        },
+      });
+    }
+
+    await prisma.order.create({
+      data: {
+        customerId: customer.id,
+        status: 'Active',
+        contractNumber: 10001 + i,
+        division: 'Residential Solar',
+        propertyId: `PROP-${1000 + i}`,
+        tasks: [
+          { id: 1, name: 'Sign Contract', status: 'completed', completedDate: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString() },
+          { id: 2, name: 'Make Deposit', status: 'completed', completedDate: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString() },
+          { id: 3, name: 'Upload Site Photos', status: 'pending', dueDate: new Date(Date.now() + 2 * 24 * 60 * 60 * 1000).toISOString() },
+          { id: 4, name: 'Schedule Installation', status: 'upcoming', dueDate: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString() },
+        ],
+        inspectionDates: { 
+          siteInspection: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString(), 
+          finalInspection: null 
+        },
+      },
+    });
+  }
+
+  await prisma.intent.createMany({
+    data: [
+      { 
+        tag: 'greeting', 
+        patterns: ['hi', 'hello', 'hey', 'good morning', 'good afternoon', 'greetings'], 
+        responses: ['Hello! How can I help you today?', 'Hi there! What can I assist you with?', 'Hey! How can I help with your solar project?'] 
+      },
+      { 
+        tag: 'payment', 
+        patterns: ['payment', 'pay', 'deposit', 'how much', 'cost', 'price', 'money', 'invoice'], 
+        responses: ['Your payment schedule is: 10% deposit (paid), 80% progress payment (due on completion), and 10% final payment (due after inspection).'] 
+      },
+      { 
+        tag: 'schedule', 
+        patterns: ['schedule', 'when', 'installation date', 'appointment', 'timeline'], 
+        responses: ['Check your dashboard for your exact installation date. Your installation is currently scheduled for next month.'] 
+      },
+      { 
+        tag: 'documents', 
+        patterns: ['document', 'contract', 'receipt', 'paperwork', 'download', 'files'], 
+        responses: ['All your documents are available in the Documents tab. You can download or print them anytime.'] 
+      },
+    ],
+  });
+
+  console.log('\nDone! Database seeded successfully.');
+  console.log('5 users, 5 customers, 15 docs, 35 knowledge chunks created.');
+}
+
+main()
+  .catch(console.error)
+  .finally(() => prisma.$disconnect());

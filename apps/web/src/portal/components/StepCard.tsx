@@ -1,57 +1,61 @@
-import React from "react";
+// apps/web/src/portal/components/StepCard.tsx
+import { Task } from "../types";
 
-
-export default function StepCard({ step }: { step: any }) {
-const statusColor = () => {
-switch (step.status) {
-case "pending":
-return "bg-yellow-100 text-yellow-800";
-case "waiting_customer":
-return "bg-orange-100 text-orange-800";
-case "scheduled":
-return "bg-blue-100 text-blue-800";
-case "upcoming":
-return "bg-gray-100 text-gray-700";
-case "locked":
-return "bg-gray-50 text-gray-500";
-default:
-return "bg-gray-100 text-gray-700";
+interface StepCardProps {
+  step: Task;
+  onClick: () => void;
 }
+
+const StepCard = ({ step, onClick }: StepCardProps) => {
+  const getStatusStyles = (status: string) => {
+    switch (status) {
+      case "completed":
+        return {
+          bg: "bg-green-50 border-green-200 hover:bg-green-100",
+          badge: "bg-green-100 text-green-800",
+          icon: "✓",
+          iconBg: "bg-green-500"
+        };
+      case "in-progress":
+        return {
+          bg: "bg-blue-50 border-blue-200 hover:bg-blue-100",
+          badge: "bg-blue-100 text-blue-800",
+          icon: "⟳",
+          iconBg: "bg-blue-500"
+        };
+      default:
+        return {
+          bg: "bg-gray-50 border-gray-200 hover:bg-gray-100",
+          badge: "bg-gray-100 text-gray-600",
+          icon: "○",
+          iconBg: "bg-gray-400"
+        };
+    }
+  };
+
+  const styles = getStatusStyles(step.status);
+
+  return (
+    <div
+      onClick={onClick}
+      className={`border-2 rounded-xl p-4 transition-all cursor-pointer ${styles.bg}`}
+    >
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-3 flex-1">
+          <div className={`w-10 h-10 rounded-full ${styles.iconBg} text-white flex items-center justify-center text-xl font-bold`}>
+            {styles.icon}
+          </div>
+          <div className="flex-1">
+            <h4 className="font-semibold text-gray-900">{step.title}</h4>
+            <p className="text-sm text-gray-600 mt-0.5">{step.description}</p>
+          </div>
+        </div>
+        <div className={`px-3 py-1 rounded-full text-xs font-medium ${styles.badge}`}>
+          {step.status.replace('-', ' ').toUpperCase()}
+        </div>
+      </div>
+    </div>
+  );
 };
 
-
-return (
-<div className="flex items-start gap-4 p-4 border rounded-lg">
-<div className={`w-10 h-10 rounded-full flex items-center justify-center ${statusColor()}`}>
-{step.id}
-</div>
-
-
-<div className="flex-1">
-<div className="flex justify-between items-start">
-<div>
-<div className="font-semibold text-gray-800">{step.title}</div>
-<div className="text-sm text-gray-600">{step.description}</div>
-</div>
-
-
-<div className="text-right">
-{step.date && <div className="text-sm text-gray-500">{step.date}</div>}
-<div className="mt-2">
-{/* Action button logic placeholder */}
-{step.type === "sign" && (
-<button className="px-3 py-1 rounded bg-indigo-600 text-white text-sm">Sign</button>
-)}
-{step.type === "payment" && (
-<button className="px-3 py-1 rounded bg-green-600 text-white text-sm">Pay</button>
-)}
-{step.type === "upload" && (
-<button className="px-3 py-1 rounded bg-gray-600 text-white text-sm">Upload</button>
-)}
-</div>
-</div>
-</div>
-</div>
-</div>
-);
-}
+export default StepCard;

@@ -1,7 +1,6 @@
 {
   "name": "customer-portal",
   "private": true,
-  "version": "0.0.0",
   "workspaces": [
     "apps/*",
     "packages/*"
@@ -10,24 +9,40 @@
     "dev": "turbo run dev",
     "build": "turbo run build",
     "lint": "eslint . --ext .ts,.tsx,.js,.jsx",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "create-csr": "ts-node scripts/create-csr.ts",
+    "temp-create-test": "ts-node scripts/temp-create-test.ts",
+    "dev:all": "NODE_ENV=development pnpm -r --parallel run dev",
+    "dev": "cross-env NODE_ENV=development pnpm --filter '*' run dev"
   },
   "devDependencies": {
-    "@prisma/client": "6.17.1",
     "@types/cookie-parser": "^1.4.9",
     "@types/express": "^5.0.3",
     "@types/node": "^24.9.1",
+    "cross-env": "^10.1.0",
     "eslint": "^9.38.0",
     "prettier": "^2.8.0",
-    "prisma": "^6.17.1",
+    "prisma": "5.20.0",
     "ts-node": "^10.9.2",
+    "ts-node-dev": "^2.0.0",
     "turbo": "^1.7.0",
     "typescript": "^5.9.3"
   },
   "dependencies": {
     "minio": "^8.0.6"
   },
-  "prisma": {
-    "schema": "prisma/schema.prisma"
+  "pnpm": {
+    "allowedBuildScripts": [
+      "prisma"
+    ],
+    "peerDependencyRules": {
+      "ignoreMissing": [
+        "webpack",
+        "@parcel/watcher"
+      ],
+      "prisma": {
+        "seed": "ts-node packages/shared/prisma/seed.ts"
+      }
+    }
   }
 }

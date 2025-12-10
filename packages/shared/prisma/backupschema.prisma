@@ -1,0 +1,215 @@
+generator client {
+  provider = "prisma-client-js"
+  
+}
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ------------------- core models -------------------
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  role         String   @default("customer")
+  createdAt    DateTime @default(now())
+
+  customer           Customer?
+  PasswordResetToken PasswordResetToken[]
+}
+
+model Customer {
+  id          String     @id @default(cuid())
+  name        String
+  email       String?
+  role        String? // e.g. "customer", "admin"
+  workHistory Json? // optional structured data
+  userId      String?    @unique
+  user        User?      @relation(fields: [userId], references: [id])
+  documents   Document[]
+  orders      Order[] // link to CRM jobs/orders
+   // CRM relations (ADD THESE)
+  estimates   Estimate[]
+  jobs        Job[]
+}
+
+model Document {
+  id         String   @id @default(cuid())
+  customerId String
+  title      String
+  s3Key      String
+  mimeType   String
+  type       String?
+  uploadedAt DateTime @default(now())
+
+  customer Customer         @relation(fields: [customerId], references: [id])
+  chunks   KnowledgeChunk[] // relation to parsed chunks
+}
+
+model Counter {
+  id    String @id
+  value Int
+}
+
+model Order {
+  id              String   @id @default(cuid())
+  customerId      String
+  status          String   @default("Active")
+  tasks           Json
+  inspectionDates Json
+  propertyId      String?
+  division        String?
+  contractNumber  Int
+  createdAt       DateTime @default(now())
+
+  customer Customer @relation(fields: [customerId], references: [id])
+}
+
+// ------------------- Betty / Chatbot models -------------------
+model KnowledgeChunk {
+  id              String   @id @default(cuid())
+  documentId      String? // optional link to Document
+  source          String? // filename or doc title
+  customerId      String? // optional link to a customer
+  content         String
+  embedding       Json // stored embedding array
+  archived        Boolean  @default(false)
+  archiveLocation String?
+  createdAt       DateTime @default(now())
+
+  document Document? @relation(fields: [documentId], references: [id])
+}
+
+model Intent {
+  id        String   @id @default(cuid())
+  tag       String? // optional tag/category
+  patterns  Json // array of patterns
+  responses Json // array of responses
+  createdAt DateTime @default(now())
+}
+
+model ChatLog {
+  id          String   @id @default(cuid())
+  userMessage String
+  botResponse String
+  similarity  Float?
+  createdAt   DateTime @default(now())
+}
+
+model ChecklistTemplate {
+  id                String              @id @default(cuid())
+  name              String
+  jobType           String
+  steps             Json
+  createdAt         DateTime            @default(now())
+  CustomerChecklist CustomerChecklist[]
+}
+
+model CustomerChecklist {
+  id         String   @id @default(cuid())
+  customerId String   @unique
+  templateId String
+  steps      Json
+  updatedAt  DateTime @updatedAt
+
+  template ChecklistTemplate @relation(fields: [templateId], references: [id])
+}
+
+model PasswordResetToken {
+  id        String   @id @default(cuid())
+  userId    String
+  token     String   @unique
+  expiresAt DateTime
+  user      User     @relation(fields: [userId], references: [id])
+}
+// ------------------- CRM models -------------------
+// Add these to packages/shared/prisma/schema.prisma
+
+model Estimate {
+  id             String   @id @default(cuid())
+  estimateNumber String   @unique
+  customerId     String
+  customer       Customer @relation(fields: [customerId], references: [id])
+  
+  type           String   // "repipe" or "service"
+  title          String
+  description    String?
+  amount         Decimal  @db.Decimal(10, 2)
+  
+  status         String   @default("draft") // draft, sent, approved, rejected, converted
+  
+  // Follow-up tracking
+  followUpCount  Int      @default(0)
+  lastFollowUp   DateTime?
+  nextFollowUp   DateTime?
+  lostReason     String?  // Reason if marked as lost
+  lostAt         DateTime?
+  
+  // Conversion
+  convertedToJob Job?
+  
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  
+  followUps      FollowUp[]
+  
+  @@index([customerId])
+  @@index([status])
+}
+
+model Job {
+  id             String   @id @default(cuid())
+  jobNumber      String   @unique
+  customerId     String
+  customer       Customer @relation(fields: [customerId], references: [id])
+  
+  estimateId     String?  @unique
+  estimate       Estimate? @relation(fields: [estimateId], references: [id])
+  
+  type           String   // "repipe" or "service"
+  title          String
+  description    String?
+  amount         Decimal  @db.Decimal(10, 2)
+  
+  status         String   @default("pending") // pending, in_progress, completed, cancelled
+  
+  // Portal integration
+  portalCreated  Boolean  @default(false)
+  portalUrl      String?
+  
+  // Scheduling
+  startDate      DateTime?
+  completionDate DateTime?
+  
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  
+  @@index([customerId])
+  @@index([status])
+}
+
+model FollowUp {
+  id          String   @id @default(cuid())
+  estimateId  String
+  estimate    Estimate @relation(fields: [estimateId], references: [id])
+  
+  method      String   // "phone", "email", "text"
+  notes       String?
+  outcome     String?  // "no_answer", "interested", "not_interested", "callback"
+  
+  scheduledAt DateTime?
+  completedAt DateTime?
+  
+  createdBy   String?  // Admin user who created follow-up
+  
+  createdAt   DateTime @default(now())
+  
+  @@index([estimateId])
+  @@index([scheduledAt])
+}
+
+// Update Customer model to add CRM relations
+// Add these fields to your existing Customer model:
+// estimates   Estimate[]
+// jobs        Job[]

@@ -3,7 +3,7 @@
     "intents": [
       {
         "patterns": ["hi", "hello", "hey", "good morning", "good afternoon"],
-        "responses": ["Hello! I'm Betty, your plumbing assistant. How can I help you today?", "Hi there! What plumbing questions can I answer for you?"]
+        "responses": ["Hello! I'm Betty, your project cordinater. How can I help you today?", "Hi there! What can I you with?"]
       }
     ]
   },

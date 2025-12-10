@@ -1,6 +1,6 @@
 import express from "express";
-import bodyParser from "body-parser";
-import { askBetty } from "./index"; // main logic
+import bodyParser from "./chatbot/parse-pdfs";
+import { askBetty } from "./chatbot/index"; // main logic
 import { parseDocument } from "./parse-pdfs";
 
 const app = express();

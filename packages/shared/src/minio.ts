@@ -15,6 +15,9 @@ const BUCKETS = [
   'job-photos',
 ];
 
+// Export default bucket for customer documents
+export const CUSTOMER_DOCUMENTS_BUCKET = 'customer-documents';
+
 // Initialize MinIO client
 export const minioClient = new Client({
   endPoint: MINIO_ENDPOINT,
@@ -50,36 +53,34 @@ export async function uploadFile(
   bucket: string,
   objectName: string,
   fileBuffer: Buffer,
-  meta: Record<string, string> = {}
+  meta: Record<string, string | number> = {}
 ): Promise<string> {
-  await minioClient.putObject(bucket, objectName, fileBuffer, meta);
+  // Convert metadata to ItemBucketMetadata format expected by MinIO
+  await minioClient.putObject(bucket, objectName, fileBuffer, fileBuffer.length, meta);
   console.log(`[MinIO] Uploaded file: ${bucket}/${objectName}`);
   return `${bucket}/${objectName}`;
 }
 
 /**
  * Generates a presigned URL for downloading/viewing a file.
- * @param bucket - The bucket name.
- * @param objectName - Path/filename in bucket.
- * @param expirySeconds - Optional expiry time (default 1 hour).
+ * @param bucket - Bucket name
+ * @param objectName - Object key/path
+ * @param expirySeconds - How long the URL should be valid (default: 24 hours)
  */
-export async function getFileUrl(
+export async function getPresignedUrl(
   bucket: string,
   objectName: string,
-  expirySeconds = 3600
+  expirySeconds: number = 86400
 ): Promise<string> {
   return await minioClient.presignedGetObject(bucket, objectName, expirySeconds);
 }
 
 /**
  * Deletes a file from MinIO.
- * @param bucket - Bucket name.
- * @param objectName - Path/filename to delete.
+ * @param bucket - Bucket name
+ * @param objectName - Object key/path
  */
 export async function deleteFile(bucket: string, objectName: string): Promise<void> {
   await minioClient.removeObject(bucket, objectName);
   console.log(`[MinIO] Deleted file: ${bucket}/${objectName}`);
 }
-
-export const MINIO_BUCKETS = BUCKETS;
-

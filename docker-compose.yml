@@ -9,12 +9,19 @@ services:
       - "5432:5432"
     volumes:
       - dbdata:/var/lib/postgresql/data
-      
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dev -d devdb"]
+      interval: 5s
+      retries: 5
+
   redis:
     image: redis:7
     ports:
       - "6379:6379"
-      
+    volumes:
+      - redis-data:/data
+    command: redis-server --appendonly yes
+
   minio:
     image: minio/minio
     environment:
@@ -22,11 +29,26 @@ services:
       MINIO_ROOT_PASSWORD: minio123
     command: server /data --console-address ":9001"
     ports:
-      - "9000:9000"   # API
-      - "9001:9001"   # Console UI
+      - "9000:9000"   # MinIO API
+      - "9001:9001"   # MinIO Console UI
     volumes:
       - minio-data:/data
 
+  # THIS IS THE CORRECT WAY — FULL SERVICE BLOCK
+  phpredisadmin:
+    image: erikdubbelboer/phpredisadmin:latest
+    depends_on:
+      - redis
+    ports:
+      - "9080:80"          # Redis GUI → http://localhost:9080
+    environment:
+      - REDIS_1_HOST=redis
+      - REDIS_1_PORT=6379
+      - REDIS_1_NAME=customer-portal
+      - ADMIN_PASS=admin123
+    restart: unless-stopped
+
 volumes:
   dbdata:
+  redis-data:
   minio-data:

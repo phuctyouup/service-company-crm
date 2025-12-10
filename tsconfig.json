@@ -6,6 +6,7 @@
     "allowJs": true, // Allow JavaScript-like code
     "skipLibCheck": true,
     "esModuleInterop": true,
+    "allowImportingTsExtensions": true,
     "allowSyntheticDefaultImports": true,
     "strict": false, // Disable strict type checking
     "noImplicitAny": false,
@@ -20,12 +21,5 @@
     "declaration": false
   },
   "include": ["apps/**/*", "packages/**/*"],
-  "exclude": [
-    "node_modules",
-    "dist",
-    "build",
-    ".next",
-    "backups",
-    "scripts"
-  ]
+  "exclude": ["node_modules", "dist"]
 }

@@ -3,12 +3,26 @@
   "pipeline": {
     "build": {
       "dependsOn": ["^build"],
-      "outputs": ["dist/**", ".next/**"]
+      "outputs": ["dist/**", ".vite/**"]
     },
     "dev": {
-      "cache": false
+      "cache": false,
+      "persistent": true,
+      "env": [
+        "VITE_PORT",
+        "VITE_API_URL",
+        "PORT"
+      ]
     },
-    "lint": {},
-    "test": {}
+    "lint": {
+      "outputs": []
+    },
+    "test": {
+      "outputs": []
+    },
+    "prisma:generate": {
+      "dependsOn": [],
+      "outputs": ["node_modules/.prisma/client/**"]
+    }
   }
 }

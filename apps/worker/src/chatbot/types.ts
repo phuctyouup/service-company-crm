@@ -1,19 +1,47 @@
-export type KnowledgeChunk = {
-  id?: string;
-  documentId?: string | null;
-  source?: string | null;
-  customerId?: string | null;
-  content: string;
-  embedding: number[];
-  archived?: boolean;
-  archiveLocation?: string | null;
-  createdAt?: string;
-};
+import React, { useState, useEffect } from "react";
+import axios from "axios";
 
-export type Intent = {
-  id?: string;
-  tag?: string | null;
-  patterns: string[];
-  responses: string[];
-  createdAt?: string;
-};
+// ==================== TYPES ====================
+interface Customer {
+  id: string;
+  name: string;
+  email: string;
+  workHistory?: {
+    serviceAddress?: string;
+    primaryPhone?: string;
+    projectType?: string;
+  };
+  orders: Order[];
+  documents: Document[];
+}
+
+interface Order {
+  id: string;
+  status: string;
+  tasks: Task[];
+  contractNumber: number;
+  division?: string;
+}
+
+interface Task {
+  id: number;
+  title: string;
+  status: "completed" | "in-progress" | "pending";
+  description: string;
+  documentType?: string;
+  redirectUrl?: string;
+}
+
+interface Document {
+  id: string;
+  title: string;
+  type: string;
+  uploadedAt: string;
+  s3Key?: string;
+}
+
+interface Message {
+  text: string;
+  sender: "user" | "betty";
+  timestamp?: Date;
+}

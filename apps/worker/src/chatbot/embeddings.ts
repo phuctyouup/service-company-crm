@@ -6,14 +6,11 @@ if (!HF_TOKEN) {
   console.warn('⚠️  Warning: HUGGINGFACE_API_KEY is not set. Embeddings will fail.');
 }
 
-// Use the new Inference Providers API endpoint
-const hf = new HfInference(HF_TOKEN, {
-  baseUrl: "https://router.huggingface.co/hf-inference"
-});
+// Modern approach - just pass the token, no baseUrl needed
+const hf = new HfInference(HF_TOKEN);
 
 // Use a consistent model across your app
 const EMBEDDING_MODEL = 'sentence-transformers/all-MiniLM-L6-v2';
-// This model produces 384-dimensional embeddings
 
 /**
  * getEmbedding(text): returns a float[] embedding

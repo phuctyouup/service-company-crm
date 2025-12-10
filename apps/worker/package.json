@@ -2,9 +2,10 @@
   "name": "worker",
   "version": "0.0.0",
   "private": true,
-  "scripts": {
-    "dev": "ts-node-dev --respawn src/worker.ts"
-  },
+"scripts": {
+  "dev": "ts-node-dev src/worker.ts"
+},
+
   "dependencies": {
     "@app/shared": "workspace:*",
     "@huggingface/inference": "^4.12.0",

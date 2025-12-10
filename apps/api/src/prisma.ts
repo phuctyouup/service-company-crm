@@ -1,3 +1,3 @@
-import { prisma } from '@shared/src/prisma';
+import { PrismaClient } from '@prisma/client';
 
-export { prisma };
+export const prisma = new PrismaClient();

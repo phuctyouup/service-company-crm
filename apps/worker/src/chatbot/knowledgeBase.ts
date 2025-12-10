@@ -1,4 +1,5 @@
-import { prisma } from './prisma';
+// apps/worker/src/chatbot/knowledgeBase.ts
+import { prisma } from './prisma';  // ✅ Import from local file
 import { getEmbedding } from './embeddings';
 import { cosineSimilarity } from './embeddings';
 
@@ -17,7 +18,6 @@ export async function storeChunk(source: string | null, content: string, custome
 
 export async function getRelevantChunksByEmbedding(query: string, limit = 3) {
   const qEmb = await getEmbedding(query);
-  // naive: fetch all and compute similarity in JS (works for small datasets)
   const all = await prisma.knowledgeChunk.findMany({ where: { archived: false } });
   const scored = all.map(c => ({
     ...c,

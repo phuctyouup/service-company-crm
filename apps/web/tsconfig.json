@@ -1,15 +1,19 @@
 {
   "compilerOptions": {
-    "target": "ES2020",
+    "target": "esnext",
     "module": "esnext",
     "jsx": "react-jsx",
-    "js": "react-js",
     "moduleResolution": "node",
     "esModuleInterop": true,
-    "strict": false,
+    "strict": true,
     "skipLibCheck": true,
     "outDir": "./dist",
-    "rootDir": "./src"
+    "rootDir": "./src",
+    "paths": {
+      "@/*": ["./src/*"],
+      "@portal/*": ["./src/portal/*"],
+      "@api": ["./src/portal/services/api"]
+      }
   },
   "include": ["src/**/*"],
   "exclude": ["node_modules", "dist"]

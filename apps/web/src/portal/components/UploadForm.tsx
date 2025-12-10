@@ -8,15 +8,31 @@ export default function UploadForm() {
   const handleUpload = async () => {
     if (!files?.length) return;
     setUploading(true);
+
     const formData = new FormData();
 
-    Array.from(files).forEach((file) => formData.append("document", file));
-    formData.append("name", "Test Customer");
+    // MUST MATCH BACKEND: upload.array("files")
+    Array.from(files).forEach((file) => formData.append("files", file));
+
+    // Your backend expects JSON strings
+    const titles = Array.from(files).map((f) => f.name);
+    const types = Array.from(files).map(() => "other");
+
+    formData.append("documentTitles", JSON.stringify(titles));
+    formData.append("documentTypes", JSON.stringify(types));
+
+    // Full correct endpoint
+    const customerId = "cmids64cj0000p7yzcq88i6v0";
 
     try {
-      await axios.post("/api/customers", formData, {
-        headers: { "Content-Type": "multipart/form-data" },
-      });
+      await axios.post(
+        `http://localhost:3001/api/customers/${customerId}/documents`,
+        formData,
+        {
+          headers: { "Content-Type": "multipart/form-data" },
+        }
+      );
+
       alert("✅ Files uploaded successfully");
     } catch (err) {
       console.error("Upload error:", err);
@@ -29,12 +45,14 @@ export default function UploadForm() {
   return (
     <div>
       <h3 className="text-md font-semibold mb-2">Upload Documents</h3>
+
       <input
         type="file"
         multiple
         onChange={(e) => setFiles(e.target.files)}
         className="w-full text-sm"
       />
+
       <button
         onClick={handleUpload}
         disabled={uploading}

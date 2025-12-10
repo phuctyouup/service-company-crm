@@ -1,10 +1,11 @@
-import { findIntentInDB } from './nlp';
+//apps/worker/src/chatbot/index.ts
+import { handleCustomerMessage } from "./nlp";
 import { getRelevantChunksByEmbedding } from './knowledgeBase';
 import { prisma } from './prisma';
 
 export async function askBetty(question: string, customerId?: string | null) {
   // 1) Check staff-curated intents or local intents
-  const intent = await findIntentInDB(question);
+  const intent = await handleCustomerMessage(question);
   if (intent && (intent as any).response) {
     // log and return
     const response = (intent as any).response;

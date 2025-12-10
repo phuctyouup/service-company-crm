@@ -4,11 +4,7 @@ import { PrismaClient } from "@prisma/client";
 import fuzzball from "fuzzball";
 
 const router = express.Router();
-
-// use new Hugging Face Inference Providers endpoint
-const hf = new HfInference(process.env.HUGGINGFACE_API_KEY, {
-  baseUrl: "https://router.huggingface.co/hf-inference"
-});
+const hf = new HfInference(process.env.HUGGINGFACE_API_KEY);
 
 router.post("/", async (req: Request, res: Response) => {
   const prisma: PrismaClient = req.app.locals.prisma;
@@ -17,20 +13,21 @@ router.post("/", async (req: Request, res: Response) => {
   if (!message) return res.status(400).json({ error: "message required" });
 
   try {
-    // Generate embedding using the new Inference Providers API
-   let embedding: number[];
-try {
-  const result = await hf.request({
-    model: "thenlper/gte-small",
-    inputs: message
-  });
-  embedding = Array.isArray(result[0]) ? result[0] : result;
-} catch (err) {
-  console.error("❌ Hugging Face API failed, fallback to random embedding:", err);
-  embedding = Array.from({ length: 384 }, () => Math.random());
-}
+    let embedding: number[] = [];
 
-    // Search KnowledgeChunks
+    // ✅ Get embedding from Hugging Face
+    try {
+      const result = await hf.featureExtraction({
+        model: "thenlper/gte-small",
+        inputs: message
+      });
+      embedding = Array.isArray(result) ? result : [];
+    } catch (err) {
+      console.error("❌ Hugging Face API failed:", err);
+      embedding = Array.from({ length: 384 }, () => Math.random());
+    }
+
+    // ✅ Find knowledge chunks
     const chunks = await prisma.knowledgeChunk.findMany({
       where: { customerId },
       select: { id: true, content: true, embedding: true },
@@ -40,6 +37,7 @@ try {
       return res.json({ response: "No knowledge base found for this customer.", similarity: 0 });
     }
 
+    // ✅ Cosine similarity function
     const cosineSim = (a: number[], b: number[]) => {
       const dot = a.reduce((s, v, i) => s + v * b[i], 0);
       const magA = Math.sqrt(a.reduce((s, v) => s + v * v, 0));
@@ -52,7 +50,9 @@ try {
 
     for (const chunk of chunks) {
       if (!chunk.embedding) continue;
-      const score = cosineSim(embedding, chunk.embedding);
+      const chunkEmbed = chunk.embedding as any;
+      const embedArray = Array.isArray(chunkEmbed) ? chunkEmbed : [];
+      const score = cosineSim(embedding, embedArray);
       if (score > bestScore) {
         bestScore = score;
         bestChunk = chunk;
@@ -65,15 +65,14 @@ try {
     if (bestChunk && bestScore > 0.8) {
       responseText = bestChunk.content;
     } else {
-      // Intent-based fallback
       const intents = await prisma.intent.findMany();
       let bestIntent: any = null;
       let bestIntentScore = 0;
 
       for (const intent of intents) {
-        const patterns: string[] = intent.patterns || [];
+        const patterns = Array.isArray(intent.patterns) ? intent.patterns : [];
         for (const pattern of patterns) {
-          const score = fuzzball.partial_ratio(message, pattern);
+          const score = fuzzball.partial_ratio(message, String(pattern));
           if (score > bestIntentScore) {
             bestIntentScore = score;
             bestIntent = intent;
@@ -82,13 +81,14 @@ try {
       }
 
       if (bestIntent && bestIntentScore > 70) {
-        const responses: string[] = bestIntent.responses || [];
-        responseText = responses[Math.floor(Math.random() * responses.length)];
+        const responses = Array.isArray(bestIntent.responses) ? bestIntent.responses : [];
+        responseText = String(responses[Math.floor(Math.random() * responses.length)]);
       } else {
-        responseText = "I’m not sure about that yet, but I’ll learn soon.";
+        responseText = "I'm not sure about that yet, but I'll learn soon.";
       }
     }
 
+    // ✅ Fixed: Added closing parenthesis
     await prisma.chatLog.create({
       data: {
         userMessage: message,
@@ -98,7 +98,9 @@ try {
     });
 
     res.json({ response: responseText, similarity });
+
   } catch (err: any) {
+    // ✅ Fixed: Proper try-catch structure
     console.error("Chat error:", err);
     res.status(500).json({ error: err.message });
   }

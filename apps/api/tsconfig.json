@@ -9,7 +9,9 @@
     "esModuleInterop": true,
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true,
-    "moduleResolution": "node"
+    "allowImportingTsExtensions": true,
+    "moduleResolution": "node",
+    "noEmit": true
   },
   "exclude": ["node_modules", "dist"],
   "include": ["src"]

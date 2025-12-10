@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Betty Uploader</title>
+</head>
+<body style="font-family:Arial; padding:40px; max-width:600px; margin:auto;">
+  <h2>Betty File Uploader</h2>
+
+  <label>Customer Email or Name</label><br>
+  <input id="identifier" type="text" style="width:100%; padding:8px; margin:8px 0;"><br>
+
+  <label>Documents (PDF)</label><br>
+  <input id="docs" type="file" multiple><br><br>
+
+  <button onclick="upload()" style="padding:10px 20px;">Upload</button>
+
+  <pre id="out" style="margin-top:20px; background:#eee; padding:10px;"></pre>
+
+  <script>
+    async function upload() {
+      const identifier = document.getElementById("identifier").value;
+      const files = document.getElementById("docs").files;
+      const out = document.getElementById("out");
+
+      if (!identifier) {
+        return alert("Identifier required");
+      }
+
+      const formData = new FormData();
+      formData.append("identifier", identifier);
+
+      for (const f of files) {
+        formData.append("documents", f);
+      }
+
+      const res = await fetch("/api/upload-tool", {
+        method: "POST",
+        body: formData
+      });
+
+      out.textContent = await res.text();
+    }
+  </script>
+</body>
+</html>
