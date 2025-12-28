@@ -1,0 +1,16 @@
+<!-- apps/web/src/portal/FieldWorkerForm.html -->
+<form action="/api/documents/insert" method="POST">
+  <input type="hidden" name="customerId" value="customer-uuid">
+  <input type="text" name="email" placeholder="Customer Email">
+  <input type="text" name="contractNumber" value="1001" readonly>
+  <input type="text" name="workPerformed" placeholder="Work Performed">
+  <input type="date" name="date">
+  <select name="division">
+    <option value="repipe">Repipe</option>
+    <option value="plumbing">Plumbing</option>
+  </select>
+  <input type="text" name="propertyId" placeholder="Property ID">
+  <input type="text" name="title" placeholder="Contract Title">
+  <input type="number" name="cost" placeholder="Contract Cost">
+  <button type="submit">Generate Contract</button>
+</form>

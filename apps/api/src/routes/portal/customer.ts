@@ -9,7 +9,7 @@ const upload = multer({ storage: multer.memoryStorage() });
 
 // Helper to hash passwords
 function hashPassword(password: string): string {
-  return crypto.createHash('sha256').update(password).digest('hex');
+  return crypto.createHash("sha256").update(password).digest("hex");
 }
 
 // GET existing customer
@@ -45,13 +45,13 @@ router.get("/:customerId", async (req, res) => {
       name: customer.firstName?.trim() || "Valued Customer",
       email: customer.email || "",
       workHistory: {
-        address: workHistory?.address || "",
-        phone: workHistory?.phone || "",
+        address: workHistory?.serviceAddress || "",
+        phone: workHistory?.primaryPhone || "",
         projectType: workHistory?.projectType || "project",
       },
       orders: customer.orders.map((order) => {
         const tasks = order.tasks as any;
-        
+
         return {
           id: order.id,
           status: String(order.status || "Pending").trim(),
@@ -76,14 +76,14 @@ router.get("/:customerId", async (req, res) => {
 // POST create new customer with documents
 router.post("/", upload.any(), async (req, res) => {
   const prisma: PrismaClient = req.app.locals.prisma;
-  
+
   try {
-    const { 
-      name, 
-      email, 
-      password, 
-      role, 
-      workHistory, 
+    const {
+      name,
+      email,
+      password,
+      role,
+      workHistory,
       documentsMetadata,
       firstName,
       lastName,
@@ -103,9 +103,9 @@ router.post("/", upload.any(), async (req, res) => {
       gateType,
       gateInstructions,
       referralSource,
-      initialRequest
+      initialRequest,
     } = req.body;
-    
+
     const files = req.files as Express.Multer.File[];
 
     if (!name) {
@@ -114,7 +114,9 @@ router.post("/", upload.any(), async (req, res) => {
 
     // Parse JSON fields
     const parsedWorkHistory = workHistory ? JSON.parse(workHistory) : null;
-    const parsedDocsMetadata = documentsMetadata ? JSON.parse(documentsMetadata) : [];
+    const parsedDocsMetadata = documentsMetadata
+      ? JSON.parse(documentsMetadata)
+      : [];
 
     // Create customer with optional user account in transaction
     const result = await prisma.$transaction(async (tx) => {
@@ -127,8 +129,8 @@ router.post("/", upload.any(), async (req, res) => {
           data: {
             email: email.toLowerCase().trim(),
             passwordHash: hashedPassword,
-            role: role || 'customer'
-          }
+            role: role || "customer",
+          },
         });
         userId = user.id;
       }
@@ -142,7 +144,7 @@ router.post("/", upload.any(), async (req, res) => {
           email: email || null,
           primaryPhone: primaryPhone || null,
           secondaryPhone: secondaryPhone || null,
-          preferredContact: preferredContact || 'phone',
+          preferredContact: preferredContact || "phone",
           serviceAddress: serviceAddress || null,
           serviceCity: serviceCity || null,
           serviceState: serviceState || null,
@@ -151,31 +153,34 @@ router.post("/", upload.any(), async (req, res) => {
           billingCity: billingCity || null,
           billingState: billingState || null,
           billingZip: billingZip || null,
-          billingSameAsService: billingSameAsService !== undefined ? billingSameAsService : true,
+          billingSameAsService:
+            billingSameAsService !== undefined ? billingSameAsService : true,
           isGated: isGated || false,
           gateType: gateType || null,
           gateInstructions: gateInstructions || null,
           referralSource: referralSource || null,
-          role: role || 'customer',
+          role: role || "customer",
           workHistory: parsedWorkHistory,
-          userId
-        }
+          userId,
+        },
       });
 
       // Upload files to MinIO and create document records
       const uploadedDocs = [];
-      
+
       if (files && files.length > 0) {
         // Import minio dynamically or use your existing minio setup
         const { minioClient, BUCKET_NAME } = await import("@app/shared/minio");
-        
+
         for (let i = 0; i < files.length; i++) {
           const file = files[i];
           const metadata = parsedDocsMetadata[i] || {};
-          
+
           // Generate unique S3 key - NOW customer.id exists!
           const fileExt = path.extname(file.originalname);
-          const s3Key = `customers/${customer.id}/${Date.now()}-${crypto.randomBytes(8).toString('hex')}${fileExt}`;
+          const s3Key = `customers/${customer.id}/${Date.now()}-${crypto
+            .randomBytes(8)
+            .toString("hex")}${fileExt}`;
 
           // Upload to MinIO
           await minioClient.putObject(
@@ -184,8 +189,8 @@ router.post("/", upload.any(), async (req, res) => {
             file.buffer,
             file.size,
             {
-              'Content-Type': file.mimetype,
-              'original-filename': file.originalname
+              "Content-Type": file.mimetype,
+              "original-filename": file.originalname,
             }
           );
 
@@ -196,8 +201,8 @@ router.post("/", upload.any(), async (req, res) => {
               title: metadata.title || file.originalname,
               s3Key,
               mimeType: file.mimetype,
-              type: metadata.type || 'other'
-            }
+              type: metadata.type || "other",
+            },
           });
 
           uploadedDocs.push(doc);
@@ -214,16 +219,15 @@ router.post("/", upload.any(), async (req, res) => {
       name: result.customer.name,
       email: result.customer.email,
       documentsCreated: result.documents.length,
-      hasUserAccount: !!result.customer.userId
+      hasUserAccount: !!result.customer.userId,
     });
-
   } catch (error: any) {
     console.error("Error creating customer:", error);
-    
-    if (error.code === 'P2002') {
-      return res.status(400).json({ error: 'Email already exists' });
+
+    if (error.code === "P2002") {
+      return res.status(400).json({ error: "Email already exists" });
     }
-    
+
     res.status(500).json({
       error: "Failed to create customer",
       details: error instanceof Error ? error.message : "Unknown error",
@@ -235,9 +239,9 @@ router.post("/", upload.any(), async (req, res) => {
 router.put("/:customerId", async (req, res) => {
   const prisma: PrismaClient = req.app.locals.prisma;
   const { customerId } = req.params;
-  const { 
-    name, 
-    email, 
+  const {
+    name,
+    email,
     workHistory,
     firstName,
     lastName,
@@ -256,7 +260,7 @@ router.put("/:customerId", async (req, res) => {
     isGated,
     gateType,
     gateInstructions,
-    referralSource
+    referralSource,
   } = req.body;
 
   try {
@@ -278,13 +282,14 @@ router.put("/:customerId", async (req, res) => {
         billingCity: billingCity || undefined,
         billingState: billingState || undefined,
         billingZip: billingZip || undefined,
-        billingSameAsService: billingSameAsService !== undefined ? billingSameAsService : undefined,
+        billingSameAsService:
+          billingSameAsService !== undefined ? billingSameAsService : undefined,
         isGated: isGated !== undefined ? isGated : undefined,
         gateType: gateType || undefined,
         gateInstructions: gateInstructions || undefined,
         referralSource: referralSource || undefined,
-        workHistory: workHistory || undefined
-      }
+        workHistory: workHistory || undefined,
+      },
     });
 
     res.json({ success: true, customer });

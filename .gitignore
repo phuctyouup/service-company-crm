@@ -1,29 +1,31 @@
-node_modules/
-dist/
-build/
-*.log
+# Dependencies
+# node_modules/
+
+# Turbo
+.turbo/
+
+# Environment variables
 .env
-.DS_Store
-.migrated_uploads
-
-# Add these:
-.next/                    # Next.js build output (if using Next.js)
-.turbo/                   # Turbo cache
-
-# Backup files (you have these scattered around)
-*.bak
-*.backup
-*.prisma.bak*
-
-# Compiled JS files in src directories (causing your 100+ errors!)
-apps/*/src/**/*.js
-packages/*/src/**/*.js
-
-# Generated Prisma Client (gets regenerated)
-.prisma/
-**/node_modules/.prisma/
-
-# Environment variants
 .env.local
 .env*.local
-*.bak.from_fix_*
+
+# Build outputs
+dist/
+build/
+.next/
+out/
+
+# Uploads
+uploads/
+*.pdf
+
+# IDE
+.vscode/
+*.swp
+*.swo
+
+# Logs
+*.log
+
+# Misc
+cookies.txt

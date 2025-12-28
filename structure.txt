@@ -1,0 +1,166 @@
+.
+├── apps
+│   ├── api
+│   │   ├── package.json
+│   │   ├── public
+│   │   │   └── upload.html
+│   │   ├── src
+│   │   │   ├── documents
+│   │   │   │   └── uploads
+│   │   │   ├── index.ts.bak
+│   │   │   ├── prisma.ts
+│   │   │   ├── routes
+│   │   │   │   ├── admin.ts
+│   │   │   │   ├── auth.ts
+│   │   │   │   ├── betty
+│   │   │   │   ├── checklistRoutes.ts
+│   │   │   │   ├── crm
+│   │   │   │   ├── customers
+│   │   │   │   ├── dev.ts
+│   │   │   │   ├── jobs.ts
+│   │   │   │   ├── passwordReset.ts
+│   │   │   │   ├── passwordReset.ts.bak.from_fix_1761413892
+│   │   │   │   ├── portal
+│   │   │   │   └── uploadTool.ts
+│   │   │   ├── server.ts
+│   │   │   └── server.ts.bak.from_fix_1761413892
+│   │   ├── test-betty-reality-check.ts
+│   │   ├── test-db.ts
+│   │   ├── tsconfig.json
+│   │   ├── tsconfig.json.bak
+│   │   └── uploads
+│   │       └── 1Things_to_move.pdf
+│   ├── web
+│   │   ├── AdminCheckListPage.js
+│   │   ├── index.html
+│   │   ├── package.json
+│   │   ├── postcss.config.js
+│   │   ├── src
+│   │   │   ├── admin
+│   │   │   │   └── pages
+│   │   │   ├── App.tsx
+│   │   │   ├── main.tsx
+│   │   │   ├── pages
+│   │   │   │   ├── CalendarPage.tsx
+│   │   │   │   ├── CalendarPage.tsx.bak
+│   │   │   │   ├── CustomerDocumentsPage.tsx
+│   │   │   │   ├── CustomerIntakePage.tsx
+│   │   │   │   └── CustomerSearchPage.tsx
+│   │   │   └── portal
+│   │   │       ├── components
+│   │   │       ├── LoginPage.tsx.bak.from_fix_1761413892
+│   │   │       ├── pages
+│   │   │       ├── portal.css
+│   │   │       ├── PortalPage.tsx.backup
+│   │   │       ├── ResetPasswordPage.tsx.bak.from_fix_1761413892
+│   │   │       ├── services
+│   │   │       └── types.ts
+│   │   ├── tailwind.config.js
+│   │   ├── tsconfig.json
+│   │   ├── tsconfig.json.bak
+│   │   └── vite.config.ts
+│   └── worker
+│       ├── package.json
+│       ├── src
+│       │   ├── chatbot
+│       │   │   ├── embeddings.ts
+│       │   │   ├── index.ts
+│       │   │   ├── intents.json
+│       │   │   ├── knowledgeBase.ts
+│       │   │   ├── nlp.ts
+│       │   │   ├── parse-pdfs.ts
+│       │   │   ├── pdfProcessor.ts
+│       │   │   ├── prisma.ts
+│       │   │   └── types.ts
+│       │   ├── http-server.ts
+│       │   └── worker.ts
+│       ├── tsconfig.json
+│       └── tsconfig.json.bak
+├── backups
+│   ├── chat.ts
+│   ├── documents.ts
+│   ├── embeddings.ts
+│   └── worker.ts
+├── cookies.txt
+├── create-test-customer.ts
+├── dbpre-seed.sh
+├── docker-compose.yml
+├── fix-betty-everywhere.sh
+├── migrate-clean-monorepo.sh
+├── package.json
+├── packages
+│   ├── config
+│   │   └── tsconfig
+│   │       └── base.json
+│   └── shared
+│       ├── package.json
+│       ├── package.json.backup
+│       ├── prisma
+│       │   ├── backupschema.prisma
+│       │   ├── create-test-customer.sh
+│       │   ├── migrations
+│       │   │   ├── 20251023023700_init
+│       │   │   ├── 20251023035242_add_betty_models
+│       │   │   ├── 20251025161307_add_checklist_models
+│       │   │   ├── 20251025171004_add_password_reset
+│       │   │   ├── 20251122230732_add_staff_models
+│       │   │   ├── 20251123163546_add_full_crm_system
+│       │   │   └── migration_lock.toml
+│       │   ├── old_seed.js.Bak
+│       │   ├── schema.prisma
+│       │   ├── seed-staff.ts
+│       │   └── seed.ts
+│       ├── scripts
+│       │   ├── create-admin.ts
+│       │   ├── create-csr.ts
+│       │   └── seed.ts
+│       ├── src
+│       │   ├── index.ts
+│       │   ├── minio.ts
+│       │   ├── prisma.ts
+│       │   └── queue.ts
+│       └── tsconfig.json
+├── pnpm-lock.yaml
+├── pnpm-workspace.yaml
+├── prisma.backup
+│   ├── migrations
+│   │   ├── 20251023023700_init
+│   │   │   └── migration.sql
+│   │   ├── 20251023035242_add_betty_models
+│   │   │   └── migration.sql
+│   │   ├── 20251025161307_add_checklist_models
+│   │   │   └── migration.sql
+│   │   ├── 20251025171004_add_password_reset
+│   │   │   └── migration.sql
+│   │   └── migration_lock.toml
+│   ├── schema.prisma
+│   ├── schema.prisma.bak.1761101288
+│   ├── schema.prisma.bak.1761102145
+│   ├── schema.prisma.bak.1761187762
+│   ├── schema.prisma.bak.1761191448
+│   ├── seed_betty.js
+│   └── seed.js
+├── readme.md
+├── README.md
+├── schema.prisma:7
+├── scripts
+│   ├── add_betty_routes.sh
+│   ├── dbpre-seed.sh
+│   ├── fix_aliases.sh
+│   ├── fix_portal_integration.sh
+│   ├── generate-reset-token.ts
+│   ├── migrate_add_betty_and_seed.sh
+│   ├── recreate_db_and_seed.sh
+│   ├── seed.js
+│   ├── seed.sh
+│   ├── setup-fixes.sh
+│   ├── setup_portal_auth_and_reset.sh
+│   ├── setup_tailwind.sh
+│   ├── temp-create-test.ts
+│   └── worker-files-output.txt
+├── structure.txt
+├── tsconfig.json
+├── tsconfig.json.bak
+└── turbo.json
+
+47 directories, 117 files

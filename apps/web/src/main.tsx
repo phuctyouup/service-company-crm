@@ -1,5 +1,5 @@
-import { createRoot } from 'react-dom/client';
-import App from './App';
-import './portal/portal.css'
+import { createRoot } from "react-dom/client";
+import App from "./App";
+import "./portal/portal.css";
 
-createRoot(document.getElementById('root')!).render(<App />);
+createRoot(document.getElementById("root")!).render(<App />);

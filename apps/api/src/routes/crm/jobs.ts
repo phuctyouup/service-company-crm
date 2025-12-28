@@ -1,11 +1,11 @@
 // apps/api/src/routes/crm/jobs.ts
-import { Router } from 'express';
-import { PrismaClient } from '@prisma/client';
+import { Router } from "express";
+import { PrismaClient } from "@prisma/client";
 
 const router = Router();
 
 // GET /api/crm/jobs
-router.get('/', async (req, res) => {
+router.get("/", async (req, res) => {
   const prisma: PrismaClient = req.app.locals.prisma;
   const { status, type, customerId } = req.query;
 
@@ -19,46 +19,47 @@ router.get('/', async (req, res) => {
       where,
       include: {
         customer: { select: { id: true, name: true, email: true } },
-        estimate: { select: { id: true, estimateNumber: true, amount: true } }
+        estimate: { select: { id: true, estimateNumber: true, amount: true } },
       },
-      orderBy: { createdAt: 'desc' }
+      orderBy: { createdAt: "desc" },
     });
 
     res.json(jobs);
   } catch (error) {
-    console.error('Get jobs error:', error);
-    res.status(500).json({ error: 'Failed to load jobs' });
+    console.error("Get jobs error:", error);
+    res.status(500).json({ error: "Failed to load jobs" });
   }
 });
 
 // GET /api/crm/jobs/:id
-router.get('/:id', async (req, res) => {
+router.get("/:id", async (req, res) => {
   const prisma: PrismaClient = req.app.locals.prisma;
-
+  const { id } = req.params;
   try {
     const job = await prisma.job.findUnique({
       where: { id: req.params.id },
       include: {
         customer: true,
-        estimate: true
-      }
+        estimate: true,
+      },
     });
 
     if (!job) {
-      return res.status(404).json({ error: 'Job not found' });
+      return res.status(404).json({ error: "Job not found" });
     }
 
     res.json(job);
   } catch (error) {
-    console.error('Get job error:', error);
-    res.status(500).json({ error: 'Failed to load job' });
+    console.error("Get job error:", error);
+    res.status(500).json({ error: "Failed to load job" });
   }
 });
 
 // PUT /api/crm/jobs/:id
-router.put('/:id', async (req, res) => {
+router.put("/:id", async (req, res) => {
   const prisma: PrismaClient = req.app.locals.prisma;
-  const { status, startDate, completionDate, portalCreated, portalUrl } = req.body;
+  const { status, startDate, completionDate, portalCreated, portalUrl } =
+    req.body;
 
   try {
     const data: any = {};
@@ -71,13 +72,13 @@ router.put('/:id', async (req, res) => {
     const job = await prisma.job.update({
       where: { id: req.params.id },
       data,
-      include: { customer: true }
+      include: { customer: true },
     });
 
     res.json(job);
   } catch (error) {
-    console.error('Update job error:', error);
-    res.status(500).json({ error: 'Failed to update job' });
+    console.error("Update job error:", error);
+    res.status(500).json({ error: "Failed to update job" });
   }
 });
 

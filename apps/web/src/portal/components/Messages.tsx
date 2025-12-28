@@ -1,6 +1,6 @@
 // apps/web/src/portal/components/Messages.tsx
 import React, { useEffect, useState } from "react";
-import BettyWidget from "./BettyWidget";
+import BettyFloatingWidget from "./BettyFloatingWidget";
 import { Customer } from "../types";
 
 interface ChatLog {
@@ -44,7 +44,12 @@ export const Messages: React.FC<MessagesProps> = ({ customer }) => {
       ) : (
         <div className="border rounded-lg bg-white shadow-sm divide-y">
           {logs.map((log) => (
-            <div key={log.id} className={`p-3 ${log.sender === "user" ? "bg-gray-50" : "bg-blue-50"}`}>
+            <div
+              key={log.id}
+              className={`p-3 ${
+                log.sender === "user" ? "bg-gray-50" : "bg-blue-50"
+              }`}
+            >
               <p className="text-sm text-gray-700">{log.message}</p>
               <p className="text-xs text-gray-400 mt-1">
                 {new Date(log.createdAt).toLocaleString()} • {log.sender}
@@ -54,7 +59,7 @@ export const Messages: React.FC<MessagesProps> = ({ customer }) => {
         </div>
       )}
       <div className="mt-6">
-        <BettyWidget customer={customer} />
+        <BettyFloatingWidget customer={customer} />
       </div>
     </div>
   );

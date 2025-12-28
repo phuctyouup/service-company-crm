@@ -21,7 +21,12 @@
     "prisma:studio": "prisma studio",
     "prisma:push": "prisma db push",
     "prebuild": "prisma generate",
-    "create-csr": "ts-node scripts/create-csr.ts"
+    "create-csr": "tsx scripts/create-csr.ts",
+    "test-cust": "tsx scripts/create-test-customer.ts",
+    "token": "tsx  scripts/generate-reset-token.ts",
+    "seed": "tsx scripts/seed.ts",
+    "admin": "tsx scripts/create-admin.ts",
+    "my-script": "tsx scripts/temp-create-test.ts"
   },
   "devDependencies": {
     "@types/ioredis": "^5.0.0",
@@ -29,13 +34,15 @@
     "dotenv-cli": "^7.4.4",
     "prisma": "^6.18.0",
     "ts-node": "^10.9.2",
+    "tsx": "^4.21.0",
     "typescript": "^5.0.0"
   },
   "dependencies": {
     "@prisma/client": "^6.18.0",
+    "bcrypt": "^6.0.0",
     "bullmq": "^1.91.1",
     "ioredis": "^5.8.2",
-        "ts-node": "^10.9.2",
-    "minio": "^8.0.1"
+    "minio": "^8.0.1",
+    "ts-node": "^10.9.2"
   }
 }

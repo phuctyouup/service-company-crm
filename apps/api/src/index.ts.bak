@@ -1,0 +1,91 @@
+import express from "express";
+import cors from "cors";
+import multer from "multer";
+import { prisma } from "@app/shared/prisma";  // ADD THIS LINE
+import { ensureBucketsExist } from "@app/shared/minio";
+
+import estimatesRoutes from './routes/crm/estimates';
+import staffRoutes from './routes/crm/staff';
+import customerSearchRoutes from './routes/customers/search';
+import customerRoutes from "./routes/portal/customer";
+import documentsRouter from './routes/customers/documents';
+import bettyChatRoutes from "./routes/betty/chat";
+import bettyTrainRoutes from "./routes/betty/train";
+import authRoutes from "./routes/auth";
+import passwordReset from "./routes/passwordReset";
+import jobRoutes from "./routes/jobs";
+import checklistRoutes from "./routes/checklistRoutes";
+import adminRoutes from "./routes/admin";
+import estimatesRoutes from "./routes/crm/estimates";
+import jobsRoutes from "./routes/crm/jobs";
+import followupsRoutes from "./routes/crm/followups";
+import crmStatsRoutes from "./routes/crm/stats";
+import appointmentsRoutes from './routes/crm/appointments';
+
+const app = express();
+const upload = multer({ dest: "uploads/" });
+
+// CORS
+app.use(
+  cors({
+    origin: "http://localhost:3000",
+    credentials: true,
+  })
+);
+
+// Body parsing
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+
+// Set Prisma in app.locals so routes can access it
+app.locals.prisma = prisma;
+console.log('✓ Prisma set in app.locals:', !!app.locals.prisma); 
+console.log('✓ Prisma type:', typeof app.locals.prisma); 
+
+// Routes
+app.use("/auth", authRoutes);
+app.use("/api/password-reset", passwordReset);
+app.use("/api/jobs", jobRoutes);
+app.use("/api/checklist", checklistRoutes);
+app.use("/api/customers", customerRoutes);
+app.use("/portal/customer", customerRoutes);
+app.use('/api/customers', documentsRouter);
+app.use("/betty/chat", bettyChatRoutes);
+app.use("/betty/train", bettyTrainRoutes);
+app.use("/api/admin", adminRoutes);
+
+// CRM Routes
+app.use('/api/crm/estimates', estimatesRoutes);
+app.use('/api/crm/staff', staffRoutes);
+app.use('/api/customers/search', customerSearchRoutes);
+app.use("/api/crm/jobs", jobsRoutes);
+app.use("/api/crm/followups", followupsRoutes);
+app.use("/api/crm/stats", crmStatsRoutes);
+app.use('/api/crm/appointments', appointmentsRoutes);
+
+// Health check
+app.get("/health", (req, res) => {
+  res.json({ status: "ok", time: new Date().toISOString() });
+});
+
+// Start server
+const PORT = process.env.PORT ? parseInt(process.env.PORT, 10) : 3001;
+
+async function startServer() {
+  try {
+    // Ensure MinIO buckets exist
+    await ensureBucketsExist();
+    console.log("✓ MinIO buckets initialized");
+
+    app.listen(PORT, () => {
+      console.log(`✓ API server running on http://localhost:${PORT}`);
+      console.log(`  Login: POST http://localhost:${PORT}/auth/login`);
+      console.log(`  Health: GET http://localhost:${PORT}/health`);
+    });
+  } catch (error) {
+    console.error("Failed to start server:", error);
+    process.exit(1);
+  }
+}
+
+startServer();

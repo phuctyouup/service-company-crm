@@ -5,7 +5,9 @@ export default function AdminChecklistPage() {
   const [templates, setTemplates] = useState<any[]>([]);
   const [name, setName] = useState("");
   const [jobType, setJobType] = useState("");
-  const [steps, setSteps] = useState([{ title: "", description: "", type: "info" }]);
+  const [steps, setSteps] = useState([
+    { title: "", description: "", type: "info" },
+  ]);
 
   useEffect(() => {
     loadTemplates();
@@ -16,7 +18,8 @@ export default function AdminChecklistPage() {
     setTemplates(res.data);
   };
 
-  const addStep = () => setSteps([...steps, { title: "", description: "", type: "info" }]);
+  const addStep = () =>
+    setSteps([...steps, { title: "", description: "", type: "info" }]);
 
   const handleStepChange = (index: number, field: string, value: string) => {
     const updated = [...steps];
@@ -67,7 +70,9 @@ export default function AdminChecklistPage() {
               type="text"
               placeholder="Description"
               value={step.description}
-              onChange={(e) => handleStepChange(i, "description", e.target.value)}
+              onChange={(e) =>
+                handleStepChange(i, "description", e.target.value)
+              }
               className="border p-2 rounded w-full mb-2"
             />
             <select
@@ -82,8 +87,18 @@ export default function AdminChecklistPage() {
             </select>
           </div>
         ))}
-        <button onClick={addStep} className="px-3 py-1 bg-gray-200 rounded mr-3">+ Add Step</button>
-        <button onClick={createTemplate} className="px-4 py-2 bg-indigo-600 text-white rounded">Save Template</button>
+        <button
+          onClick={addStep}
+          className="px-3 py-1 bg-gray-200 rounded mr-3"
+        >
+          + Add Step
+        </button>
+        <button
+          onClick={createTemplate}
+          className="px-4 py-2 bg-indigo-600 text-white rounded"
+        >
+          Save Template
+        </button>
       </div>
 
       <h2 className="text-lg font-semibold mb-3">Existing Templates</h2>

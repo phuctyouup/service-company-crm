@@ -2,13 +2,11 @@
   "name": "worker",
   "version": "0.0.0",
   "private": true,
-"scripts": {
-  "dev": "ts-node-dev src/worker.ts"
-},
-
+  "scripts": {
+    "dev": "ts-node-dev src/worker.ts"
+  },
   "dependencies": {
     "@app/shared": "workspace:*",
-    "@huggingface/inference": "^4.12.0",
     "@prisma/client": "^6.17.1",
     "bullmq": "^1.71.0",
     "fuzzball": "^2.2.3",

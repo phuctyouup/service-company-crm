@@ -17,7 +17,7 @@ export default function AdminLoginPage() {
 
     try {
       const response = await axios.post(
-        "/auth/login",               // FIXED — uses Vite proxy
+        "/api/auth/login", // FIXED — uses Vite proxy
         { email, password },
         { withCredentials: true }
       );
@@ -38,8 +38,7 @@ export default function AdminLoginPage() {
   };
 
   return (
-    
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-purple-600 to-indigo-700">
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-purple-600 to-indigo-700">
       <div className="bg-white p-10 rounded-2xl shadow-2xl w-full max-w-md">
         <div className="text-center mb-8">
           <div className="inline-block p-3 bg-indigo-100 rounded-full mb-4">
@@ -97,10 +96,7 @@ export default function AdminLoginPage() {
           >
             {loading ? (
               <span className="flex items-center justify-center">
-                <svg
-                  className="animate-spin h-5 w-5 mr-2"
-                  viewBox="0 0 24 24"
-                >
+                <svg className="animate-spin h-5 w-5 mr-2" viewBox="0 0 24 24">
                   <circle
                     className="opacity-25"
                     cx="12"

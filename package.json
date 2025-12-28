@@ -6,14 +6,19 @@
     "packages/*"
   ],
   "scripts": {
-    "dev": "turbo run dev",
-    "build": "turbo run build",
+    "dev": "cross-env NODE_ENV=development turbo run dev",
+    "build": "cross-env NODE_ENV=production turbo run build",
+    "dev:all": "cross-env NODE_ENV=development pnpm -r --parallel run dev",
     "lint": "eslint . --ext .ts,.tsx,.js,.jsx",
     "format": "prettier --write .",
-    "create-csr": "ts-node scripts/create-csr.ts",
-    "temp-create-test": "ts-node scripts/temp-create-test.ts",
-    "dev:all": "NODE_ENV=development pnpm -r --parallel run dev",
-    "dev": "cross-env NODE_ENV=development pnpm --filter '*' run dev"
+    "create-csr": "tsx scripts/create-csr.ts",
+    "temp-create-test": "tsx scripts/temp-create-test.ts",
+    "my-script": "./packages/shared/prisma/create-test-customer.sh",
+    "clean": "rm -rf node_modules packages/*/node_modules apps/*/node_modules",
+    "clean:build": "rm -rf packages/*/dist apps/*/dist **/*.tsbuildinfo",
+    "token": "ts-node packages/shared/prisma/generate-reset-token.ts",
+    "clean:cache": "rm -rf .turbo .next packages/*/.next apps/*/.next",
+    "clean:all": "pnpm run clean && pnpm run clean:build && pnpm run clean:cache"
   },
   "devDependencies": {
     "@types/cookie-parser": "^1.4.9",
@@ -43,6 +48,14 @@
       "prisma": {
         "seed": "ts-node packages/shared/prisma/seed.ts"
       }
-    }
+    },
+    "onlyBuiltDependencies": [
+      "@prisma/client",
+      "@prisma/engines",
+      "bcrypt",
+      "esbuild",
+      "msgpackr-extract",
+      "prisma"
+    ]
   }
 }

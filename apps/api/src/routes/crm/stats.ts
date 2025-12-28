@@ -1,11 +1,11 @@
 // apps/api/src/routes/crm/stats.ts
-import { Router } from 'express';
-import { PrismaClient } from '@prisma/client';
+import { Router } from "express";
+import { PrismaClient } from "@prisma/client";
 
 const router = Router();
 
 // GET /api/crm/stats
-router.get('/', async (req, res) => {
+router.get("/", async (req, res) => {
   const prisma: PrismaClient = req.app.locals.prisma;
 
   try {
@@ -17,83 +17,83 @@ router.get('/', async (req, res) => {
       pendingFollowUps,
       lostEstimates,
       recentEstimates,
-      recentJobs
+      recentJobs,
     ] = await Promise.all([
       // Repipe estimates count
       prisma.estimate.count({
-        where: { type: 'repipe', status: { notIn: ['converted', 'lost'] } }
+        where: { type: "repipe", status: { notIn: ["converted", "lost"] } },
       }),
-      
+
       // Service estimates count
       prisma.estimate.count({
-        where: { type: 'service', status: { notIn: ['converted', 'lost'] } }
+        where: { type: "service", status: { notIn: ["converted", "lost"] } },
       }),
-      
+
       // Active jobs
       prisma.job.count({
-        where: { status: { in: ['pending', 'in_progress'] } }
+        where: { status: { in: ["pending", "in_progress"] } },
       }),
-      
+
       // Completed jobs
       prisma.job.count({
-        where: { status: 'completed' }
+        where: { status: "completed" },
       }),
-      
+
       // Pending follow-ups
       prisma.followUp.count({
         where: {
           scheduledAt: { lte: new Date() },
-          completedAt: null
-        }
+          completedAt: null,
+        },
       }),
-      
+
       // Lost estimates
       prisma.estimate.count({
-        where: { status: 'lost' }
+        where: { status: "lost" },
       }),
-      
+
       // Recent estimates (last 5)
       prisma.estimate.findMany({
         take: 5,
-        orderBy: { createdAt: 'desc' },
+        orderBy: { createdAt: "desc" },
         include: {
-          customer: { select: { name: true } }
-        }
+          customer: { select: { name: true } },
+        },
       }),
-      
+
       // Recent jobs (last 5)
       prisma.job.findMany({
         take: 5,
-        orderBy: { createdAt: 'desc' },
+        orderBy: { createdAt: "desc" },
         include: {
-          customer: { select: { name: true } }
-        }
-      })
+          customer: { select: { name: true } },
+        },
+      }),
     ]);
 
     res.json({
       estimates: {
         repipe: repipeEstimates,
         service: serviceEstimates,
-        total: repipeEstimates + serviceEstimates
+        total: repipeEstimates + serviceEstimates,
       },
       jobs: {
         active: activeJobs,
         completed: completedJobs,
-        total: activeJobs + completedJobs
+        total: activeJobs + completedJobs,
       },
       followUps: {
-        pending: pendingFollowUps
+        pending: pendingFollowUps,
       },
       lost: lostEstimates,
       recent: {
         estimates: recentEstimates,
-        jobs: recentJobs
-      }
+        jobs: recentJobs,
+      },
     });
   } catch (error) {
-    console.error('Get CRM stats error:', error);
-    res.status(500).json({ error: 'Failed to load CRM stats' });
+    console.error("Get CRM stats error:", error);
+    res.status(500).json({ error: "Failed to load CRM stats" });
   }
 });
 

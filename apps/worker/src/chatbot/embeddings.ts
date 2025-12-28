@@ -1,74 +1,35 @@
-import { HfInference } from '@huggingface/inference';
+/**
+ * Mock embeddings for demo/presentation
+ * Returns random vectors instead of real HuggingFace API calls
+ */
 
-const HF_TOKEN = process.env.HUGGINGFACE_API_KEY || process.env.HF_API_TOKEN || '';
+const EMBEDDING_MODEL = "sentence-transformers/all-MiniLM-L6-v2";
 
-if (!HF_TOKEN) {
-  console.warn('⚠️  Warning: HUGGINGFACE_API_KEY is not set. Embeddings will fail.');
+export async function generateEmbedding(text: string): Promise<number[]> {
+  console.log('[DEMO] Using mock embeddings for:', text.substring(0, 50));
+  // Return 384-dimensional random vector (matching all-MiniLM-L6-v2)
+  return Array.from({ length: 384 }, () => Math.random() * 2 - 1);
 }
 
-// Modern approach - just pass the token, no baseUrl needed
-const hf = new HfInference(HF_TOKEN);
+export async function generateEmbeddings(texts: string[]): Promise<number[][]> {
+  console.log('[DEMO] Using mock embeddings for', texts.length, 'texts');
+  return texts.map(() => Array.from({ length: 384 }, () => Math.random() * 2 - 1));
+}
 
-// Use a consistent model across your app
-const EMBEDDING_MODEL = 'sentence-transformers/all-MiniLM-L6-v2';
-
-/**
- * getEmbedding(text): returns a float[] embedding
- * Uses sentence-transformers model via Hugging Face Inference API
- */
+// Alias for compatibility with existing code
 export async function getEmbedding(text: string): Promise<number[]> {
-  try {
-    const result = await hf.featureExtraction({
-      model: EMBEDDING_MODEL,
-      inputs: text
-    });
-    
-    // The result can be:
-    // - A flat array of numbers (single embedding)
-    // - A nested array [[numbers]] (batched)
-    
-    if (Array.isArray(result)) {
-      // If it's nested, get the first embedding
-      if (Array.isArray(result[0])) {
-        return result[0].map((v: any) => Number(v));
-      }
-      // If it's flat, return as-is
-      return result.map((v: any) => Number(v));
-    }
-    
-    // Fallback
-    console.error('Unexpected embedding format:', typeof result);
-    return [];
-    
-  } catch (error: any) {
-    console.error('❌ Hugging Face embedding failed:', error.message);
-    
-    // Fallback to random embedding (384 dimensions for all-MiniLM-L6-v2)
-    console.warn('⚠️  Using random embedding as fallback');
-    return Array.from({ length: 384 }, () => Math.random() - 0.5);
-  }
+  return generateEmbedding(text);
 }
 
-/**
- * Compute cosine similarity between two embeddings
- */
+// Cosine similarity function
 export function cosineSimilarity(a: number[], b: number[]): number {
-  if (!a || !b || a.length !== b.length) {
-    console.warn('Invalid vectors for cosine similarity');
-    return 0;
-  }
+  if (!a || !b || a.length !== b.length) return 0;
   
-  let dot = 0;
-  let magA = 0;
-  let magB = 0;
+  const dotProduct = a.reduce((sum, val, i) => sum + val * b[i], 0);
+  const magnitudeA = Math.sqrt(a.reduce((sum, val) => sum + val * val, 0));
+  const magnitudeB = Math.sqrt(b.reduce((sum, val) => sum + val * val, 0));
   
-  for (let i = 0; i < a.length; i++) {
-    dot += a[i] * b[i];
-    magA += a[i] * a[i];
-    magB += b[i] * b[i];
-  }
+  if (magnitudeA === 0 || magnitudeB === 0) return 0;
   
-  if (magA === 0 || magB === 0) return 0;
-  
-  return dot / (Math.sqrt(magA) * Math.sqrt(magB));
+  return dotProduct / (magnitudeA * magnitudeB);
 }

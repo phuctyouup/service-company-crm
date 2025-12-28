@@ -4,13 +4,11 @@ set -euo pipefail
 echo "Starting database seed..."
 
 # Load .env
-if [[ -f .env ]]; then
-  export $(grep -v '^#' .env | xargs)
+if [[ -f .env ]]; 
   echo "Loaded .env"
-else
-  echo "ERROR: No .env"
+
   exit 1
-fi
+
 
 # Generate client
 echo "Generating Prisma client..."

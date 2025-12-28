@@ -3,23 +3,59 @@
     "intents": [
       {
         "patterns": ["hi", "hello", "hey", "good morning", "good afternoon"],
-        "responses": ["Hello! I'm Betty, your project cordinater. How can I help you today?", "Hi there! What can I you with?"]
+        "responses": [
+          "Hello! I'm Betty, your project cordinater. How can I help you today?",
+          "Hi there! What can I you with?"
+        ]
       }
     ]
   },
   "scheduling": {
     "intents": [
       {
-        "patterns": ["what time", "when are you coming", "arrival time", "eta", "schedule appointment"],
-        "responses": ["Our crew arrives between 8:00–8:30 AM. We confirm the evening before.", "Please call (555) 123-4567 to schedule."]
+        "patterns": [
+          "what time",
+          "when are you coming",
+          "arrival time",
+          "eta",
+          "schedule appointment"
+        ],
+        "responses": [
+          "Our crew arrives between 8:00–8:30 AM. We confirm the evening before.",
+          "Please call (555) 123-4567 to schedule."
+        ]
       }
     ]
   },
   "materials": {
     "intents": [
       {
-        "patterns": ["what pipes", "pex material", "what kind of pipes", "what type of pipes"],
-        "responses": ["We use premium PEX-A tubing with brass fittings. It's flexible and corrosion resistant."]
+        "patterns": [
+          "what pipes",
+          "pex material",
+          "what kind of pipes",
+          "what type of pipes"
+        ],
+        "responses": [
+          "We use premium PEX-A tubing with brass fittings. It's flexible and corrosion resistant."
+        ]
+      }
+    ]
+  },
+  "language": {
+    "intents": [
+      {
+        "patterns": [
+          "fuck you",
+          "do you want to fuck",
+          "do you like cock",
+          "suck my dick",
+          "do you like sex"
+        ],
+        "responses": [
+          "you better go get your daddy, cause you cant handle this.",
+          "i'll put a strap on on and fuck your ass."
+        ]
       }
     ]
   }

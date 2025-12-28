@@ -1,0 +1,64 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Core User / Portal Models
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  role         String   @default("customer")
+  createdAt    DateTime @default(now())
+
+  customer     Customer?
+}
+
+// Customer + Document Models
+model Customer {
+  id           String   @id @default(cuid())
+  name         String
+  email        String?
+  role         String?            // e.g. "customer", "admin"
+  workHistory  Json?              // optional structured data
+  userId       String?  @unique
+  user         User?    @relation(fields: [userId], references: [id])
+  documents    Document[]
+  orders       Order[]            // link to CRM jobs/orders
+}
+
+model Document {
+  id         String   @id @default(cuid())
+  customerId String
+  title      String
+  s3Key      String
+  mimeType   String
+  type       String?
+  uploadedAt DateTime @default(now())
+
+  customer   Customer @relation(fields: [customerId], references: [id])
+}
+
+// CRM Models (new)
+model Counter {
+  id    String @id
+  value Int
+}
+
+model Order {
+  id              String   @id @default(cuid())
+  customerId      String
+  status          String   @default("Active")
+  tasks           Json
+  inspectionDates Json
+  propertyId      String?
+  division        String?
+  contractNumber  Int
+  createdAt       DateTime @default(now())
+
+  customer        Customer @relation(fields: [customerId], references: [id])
+}

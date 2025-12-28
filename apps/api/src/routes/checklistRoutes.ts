@@ -65,7 +65,7 @@ router.post("/assign", async (req, res) => {
       data: {
         customerId,
         templateId,
-        steps: template.steps,   // copy JSON steps
+        steps: template.steps, // copy JSON steps
       },
     });
 

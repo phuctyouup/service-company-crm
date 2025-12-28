@@ -28,25 +28,11 @@ import { PrismaClient } from '@app/shared/prisma';
 
 const prisma = new PrismaClient();
 
-async function main() {
-  console.log('Clearing existing data...');
-
-  await prisma.chatLog.deleteMany();
-  await prisma.intent.deleteMany();
-  await prisma.knowledgeChunk.deleteMany();
-  await prisma.customerChecklist.deleteMany();
-  await prisma.checklistTemplate.deleteMany();
-  await prisma.document.deleteMany();
-  await prisma.order.deleteMany();
-  await prisma.passwordResetToken.deleteMany();
-  await prisma.customer.deleteMany();
-  await prisma.user.deleteMany();
-
   console.log('Creating users and customers...');
   const users = [
     { email: 'hiccks@gmail.com', name: 'Phil User1', phone: '714-555-5555', address: '123 Main St, Westminster, CA 92683' },
     { email: 'phuctyouup@gmail.com', name: 'Phil User2', phone: '714-555-1212', address: '124 Main St, Westminster, CA 92683' },
-    { email: 'hiccks@live.com', name: 'Phil User3', phone: '949-555-1212', address: '125 Main St, Westminster, CA 92683' },
+    { email: 'hiccks@live.com',+ name: 'Phil User3', phone: '949-555-1212', address: '125 Main St, Westminster, CA 92683' },
     { email: 'philhicks@aol.com', name: 'Phil User4', phone: '909-555-1212', address: '126 Main St, Westminster, CA 92683' },
     { email: 'philiphicks@aol.com', name: 'Phil User5', phone: '213-555-1212', address: '127 Main St, Westminster, CA 92683' },
   ];

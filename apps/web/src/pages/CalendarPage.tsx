@@ -1,12 +1,12 @@
-import React, { useState, useEffect } from 'react';
-import { Clock, User, ChevronLeft, ChevronRight, Plus } from 'lucide-react';
+import React, { useState, useEffect } from "react";
+import { Clock, User, ChevronLeft, ChevronRight, Plus } from "lucide-react";
 
 export default function CalendarPage() {
   const [currentDate, setCurrentDate] = useState(new Date());
-  const [view, setView] = useState('week');
+  const [view, setView] = useState("week");
   const [staff, setStaff] = useState([]);
   const [appointments, setAppointments] = useState([]);
-  const [selectedStaff, setSelectedStaff] = useState('all');
+  const [selectedStaff, setSelectedStaff] = useState("all");
   const [loading, setLoading] = useState(true);
   const [draggedEvent, setDraggedEvent] = useState(null);
   const [selectedAppointment, setSelectedAppointment] = useState(null);
@@ -19,11 +19,11 @@ export default function CalendarPage() {
 
   const fetchStaff = async () => {
     try {
-      const response = await fetch('/api/crm/staff?active=true');
+      const response = await fetch("/api/crm/staff?active=true");
       const data = await response.json();
       setStaff(data);
     } catch (error) {
-      console.error('Failed to load staff:', error);
+      console.error("Failed to load staff:", error);
     }
   };
 
@@ -32,10 +32,10 @@ export default function CalendarPage() {
     try {
       let startDate, endDate;
 
-      if (view === 'day') {
+      if (view === "day") {
         startDate = new Date(currentDate);
         endDate = new Date(currentDate);
-      } else if (view === 'week') {
+      } else if (view === "week") {
         startDate = getWeekStart(currentDate);
         endDate = getWeekEnd(currentDate);
       } else {
@@ -45,13 +45,13 @@ export default function CalendarPage() {
       }
 
       let url = `/api/crm/appointments?startDate=${startDate.toISOString()}&endDate=${endDate.toISOString()}`;
-      if (selectedStaff !== 'all') url += `&staffId=${selectedStaff}`;
+      if (selectedStaff !== "all") url += `&staffId=${selectedStaff}`;
 
       const response = await fetch(url);
       const data = await response.json();
       setAppointments(data);
     } catch (error) {
-      console.error('Failed to load appointments:', error);
+      console.error("Failed to load appointments:", error);
     } finally {
       setLoading(false);
     }
@@ -72,7 +72,7 @@ export default function CalendarPage() {
   };
 
   const getWeekDays = () => {
-    if (view === 'day') return [currentDate];
+    if (view === "day") return [currentDate];
 
     const start = getWeekStart(currentDate);
     return Array.from({ length: 7 }, (_, i) => {
@@ -84,46 +84,48 @@ export default function CalendarPage() {
 
   const timeSlots = Array.from({ length: 18 }, (_, i) => {
     const hour = i + 6;
-    return `${hour.toString().padStart(2, '0')}:00`;
+    return `${hour.toString().padStart(2, "0")}:00`;
   });
 
   const handlePrev = () => {
     const d = new Date(currentDate);
-    d.setDate(d.getDate() - (view === 'day' ? 1 : 7));
+    d.setDate(d.getDate() - (view === "day" ? 1 : 7));
     setCurrentDate(d);
   };
 
   const handleNext = () => {
     const d = new Date(currentDate);
-    d.setDate(d.getDate() + (view === 'day' ? 1 : 7));
+    d.setDate(d.getDate() + (view === "day" ? 1 : 7));
     setCurrentDate(d);
   };
 
   const getAppointmentsForDay = (day: Date) => {
-    const d = day.toISOString().split('T')[0];
-    return appointments.filter(a => new Date(a.scheduledDate).toISOString().split('T')[0] === d);
+    const d = day.toISOString().split("T")[0];
+    return appointments.filter(
+      (a) => new Date(a.scheduledDate).toISOString().split("T")[0] === d
+    );
   };
 
   const getAppointmentStyle = (apt) => {
-    const [sh, sm] = apt.startTime.split(':').map(Number);
-    const [eh, em] = apt.endTime.split(':').map(Number);
+    const [sh, sm] = apt.startTime.split(":").map(Number);
+    const [eh, em] = apt.endTime.split(":").map(Number);
 
     const startMin = (sh - 6) * 60 + sm;
-    const dur = (eh * 60 + em) - (sh * 60 + sm);
+    const dur = eh * 60 + em - (sh * 60 + sm);
 
-    const staffMember = staff.find(s => s.id === apt.assignedToId);
+    const staffMember = staff.find((s) => s.id === apt.assignedToId);
 
     return {
       top: `${startMin}px`,
       height: `${dur}px`,
-      backgroundColor: staffMember?.color || '#3B82F6',
-      opacity: 0.9
+      backgroundColor: staffMember?.color || "#3B82F6",
+      opacity: 0.9,
     };
   };
 
   const handleDragStart = (e, apt) => {
     setDraggedEvent(apt);
-    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.effectAllowed = "move";
   };
 
   const handleDrop = async (e, day, time) => {
@@ -131,17 +133,23 @@ export default function CalendarPage() {
     if (!draggedEvent) return;
 
     try {
-      const dateStr = day.toISOString().split('T')[0];
-      const [hour, min] = time.split(':').map(Number);
+      const dateStr = day.toISOString().split("T")[0];
+      const [hour, min] = time.split(":").map(Number);
 
-      const duration = draggedEvent.estimate?.type === 'repipe' ? 2 : 1;
+      const duration = draggedEvent.estimate?.type === "repipe" ? 2 : 1;
       const endHour = hour + duration;
-      const endTime = `${endHour.toString().padStart(2, '0')}:${min.toString().padStart(2, '0')}`;
+      const endTime = `${endHour.toString().padStart(2, "0")}:${min
+        .toString()
+        .padStart(2, "0")}`;
 
       const response = await fetch(`/api/crm/appointments/${draggedEvent.id}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ scheduledDate: dateStr, startTime: time, endTime })
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          scheduledDate: dateStr,
+          startTime: time,
+          endTime,
+        }),
       });
 
       if (response.ok) fetchAppointments();
@@ -162,18 +170,24 @@ export default function CalendarPage() {
   return (
     <div className="min-h-screen bg-gray-50 p-4 md:p-6">
       <div className="max-w-7xl mx-auto">
-
         {/* HEADER */}
         <div className="bg-white rounded-lg shadow-sm p-4 mb-6">
           <div className="flex flex-col md:flex-row justify-between gap-4 mb-4">
             <div>
-              <h1 className="text-3xl font-bold text-gray-800">Schedule Calendar</h1>
-              <p className="text-gray-600 text-sm mt-1">Manage appointments and staff schedules</p>
+              <h1 className="text-3xl font-bold text-gray-800">
+                Schedule Calendar
+              </h1>
+              <p className="text-gray-600 text-sm mt-1">
+                Manage appointments and staff schedules
+              </p>
             </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <button onClick={() => setCurrentDate(new Date())} className="px-4 py-2 bg-indigo-600 text-white rounded-lg">
+            <button
+              onClick={() => setCurrentDate(new Date())}
+              className="px-4 py-2 bg-indigo-600 text-white rounded-lg"
+            >
               Today
             </button>
 
@@ -183,9 +197,12 @@ export default function CalendarPage() {
               </button>
 
               <span className="font-semibold text-lg px-4">
-                {view === 'day'
-                  ? currentDate.toLocaleDateString('en-US')
-                  : currentDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
+                {view === "day"
+                  ? currentDate.toLocaleDateString("en-US")
+                  : currentDate.toLocaleDateString("en-US", {
+                      month: "long",
+                      year: "numeric",
+                    })}
               </span>
 
               <button onClick={handleNext} className="p-2 border rounded-lg">
@@ -204,16 +221,28 @@ export default function CalendarPage() {
           {/* VIEW SELECTOR */}
           <div className="flex items-center gap-3 mt-4">
             <div className="flex items-center gap-1 bg-gray-100 p-1 rounded-lg">
-              <button onClick={() => setView('day')}
-                className={`px-3 py-1.5 rounded ${view === 'day' ? 'bg-white shadow-sm' : ''}`}>
+              <button
+                onClick={() => setView("day")}
+                className={`px-3 py-1.5 rounded ${
+                  view === "day" ? "bg-white shadow-sm" : ""
+                }`}
+              >
                 Day
               </button>
-              <button onClick={() => setView('week')}
-                className={`px-3 py-1.5 rounded ${view === 'week' ? 'bg-white shadow-sm' : ''}`}>
+              <button
+                onClick={() => setView("week")}
+                className={`px-3 py-1.5 rounded ${
+                  view === "week" ? "bg-white shadow-sm" : ""
+                }`}
+              >
                 Week
               </button>
-              <button onClick={() => setView('list')}
-                className={`px-3 py-1.5 rounded ${view === 'list' ? 'bg-white shadow-sm' : ''}`}>
+              <button
+                onClick={() => setView("list")}
+                className={`px-3 py-1.5 rounded ${
+                  view === "list" ? "bg-white shadow-sm" : ""
+                }`}
+              >
                 List
               </button>
             </div>
@@ -224,7 +253,7 @@ export default function CalendarPage() {
               className="px-3 py-2 border rounded-lg"
             >
               <option value="all">All Staff</option>
-              {staff.map(s => (
+              {staff.map((s) => (
                 <option key={s.id} value={s.id}>
                   {s.name}
                 </option>
@@ -238,13 +267,17 @@ export default function CalendarPage() {
           <div className="bg-white rounded-lg shadow-sm p-8 text-center text-gray-500">
             Loading calendar...
           </div>
-        ) : view === 'list' ? (
+        ) : view === "list" ? (
           <div className="bg-white rounded-lg shadow-sm divide-y">
             {sortedAppointments.length === 0 ? (
-              <div className="p-8 text-center text-gray-500">No appointments scheduled</div>
+              <div className="p-8 text-center text-gray-500">
+                No appointments scheduled
+              </div>
             ) : (
-              sortedAppointments.map(apt => {
-                const staffMember = staff.find(s => s.id === apt.assignedToId);
+              sortedAppointments.map((apt) => {
+                const staffMember = staff.find(
+                  (s) => s.id === apt.assignedToId
+                );
                 return (
                   <div
                     key={apt.id}
@@ -253,15 +286,23 @@ export default function CalendarPage() {
                   >
                     <div className="flex items-start gap-4">
                       <div className="text-center">
-                        <div className="text-2xl font-bold">{new Date(apt.scheduledDate).getDate()}</div>
+                        <div className="text-2xl font-bold">
+                          {new Date(apt.scheduledDate).getDate()}
+                        </div>
                         <div className="text-xs">
-                          {new Date(apt.scheduledDate).toLocaleDateString('en-US', { month: 'short' })}
+                          {new Date(apt.scheduledDate).toLocaleDateString(
+                            "en-US",
+                            { month: "short" }
+                          )}
                         </div>
                       </div>
 
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 mb-1">
-                          <div className="w-3 h-3 rounded" style={{ backgroundColor: staffMember?.color }} />
+                          <div
+                            className="w-3 h-3 rounded"
+                            style={{ backgroundColor: staffMember?.color }}
+                          />
                           <span className="font-semibold truncate">
                             {apt.estimate?.customer?.name}
                           </span>
@@ -291,16 +332,24 @@ export default function CalendarPage() {
           <div className="bg-white rounded-lg shadow-sm overflow-hidden">
             <div className="overflow-x-auto">
               <div className="min-w-[800px]">
-                
                 {/* DAY HEADERS */}
                 <div
                   className="grid border-b sticky top-0 bg-white"
-                  style={{ gridTemplateColumns: `80px repeat(${getWeekDays().length}, 1fr)` }}
+                  style={{
+                    gridTemplateColumns: `80px repeat(${
+                      getWeekDays().length
+                    }, 1fr)`,
+                  }}
                 >
                   <div className="border-r p-2 bg-gray-50" />
                   {getWeekDays().map((day, idx) => (
-                    <div key={idx} className="border-r p-2 text-center bg-gray-50">
-                      <div className="font-semibold text-sm">{day.toLocaleDateString('en-US', { weekday: 'short' })}</div>
+                    <div
+                      key={idx}
+                      className="border-r p-2 text-center bg-gray-50"
+                    >
+                      <div className="font-semibold text-sm">
+                        {day.toLocaleDateString("en-US", { weekday: "short" })}
+                      </div>
                       <div className="text-xl font-bold">{day.getDate()}</div>
                     </div>
                   ))}
@@ -311,7 +360,12 @@ export default function CalendarPage() {
                   <div
                     key={time}
                     className="grid border-b"
-                    style={{ height: '60px', gridTemplateColumns: `80px repeat(${getWeekDays().length}, 1fr)` }}
+                    style={{
+                      height: "60px",
+                      gridTemplateColumns: `80px repeat(${
+                        getWeekDays().length
+                      }, 1fr)`,
+                    }}
                   >
                     <div className="border-r p-2 text-xs">{time}</div>
 
@@ -336,8 +390,12 @@ export default function CalendarPage() {
                               <div className="font-semibold truncate">
                                 {apt.estimate?.customer?.name}
                               </div>
-                              <div className="text-xs opacity-90 truncate">{apt.startTime}</div>
-                              <div className="text-xs opacity-90 truncate">{apt.assignedTo}</div>
+                              <div className="text-xs opacity-90 truncate">
+                                {apt.startTime}
+                              </div>
+                              <div className="text-xs opacity-90 truncate">
+                                {apt.assignedTo}
+                              </div>
                             </div>
                           ))}
                         </div>
@@ -345,7 +403,6 @@ export default function CalendarPage() {
                     ))}
                   </div>
                 ))}
-
               </div>
             </div>
           </div>
@@ -372,9 +429,10 @@ export default function CalendarPage() {
               </div>
 
               <div className="space-y-4">
-
                 <div>
-                  <div className="text-sm font-medium text-gray-500">Customer</div>
+                  <div className="text-sm font-medium text-gray-500">
+                    Customer
+                  </div>
                   <div className="text-lg font-semibold">
                     {selectedAppointment.estimate?.customer?.name}
                   </div>
@@ -382,43 +440,50 @@ export default function CalendarPage() {
 
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <div className="text-sm font-medium text-gray-500">Date</div>
+                    <div className="text-sm font-medium text-gray-500">
+                      Date
+                    </div>
                     <div className="font-semibold">
-                      {new Date(selectedAppointment.scheduledDate).toLocaleDateString()}
+                      {new Date(
+                        selectedAppointment.scheduledDate
+                      ).toLocaleDateString()}
                     </div>
                   </div>
 
                   <div>
-                    <div className="text-sm font-medium text-gray-500">Time</div>
+                    <div className="text-sm font-medium text-gray-500">
+                      Time
+                    </div>
                     <div className="font-semibold">
-                      {selectedAppointment.startTime} - {selectedAppointment.endTime}
+                      {selectedAppointment.startTime} -{" "}
+                      {selectedAppointment.endTime}
                     </div>
                   </div>
                 </div>
 
                 <div>
-                  <div className="text-sm font-medium text-gray-500">Assigned To</div>
-                  <div className="font-semibold">{selectedAppointment.assignedTo}</div>
+                  <div className="text-sm font-medium text-gray-500">
+                    Assigned To
+                  </div>
+                  <div className="font-semibold">
+                    {selectedAppointment.assignedTo}
+                  </div>
                 </div>
 
                 <div>
-                 
-<button
-  onClick={() => {
-    window.location.href = `/admin/customers/${selectedAppointment.estimate?.customer?.id}/documents`;
-  }}
-  className="w-full px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300"
->
-  View Customer Documents
-                    Close
+                  <button
+                    onClick={() => {
+                      window.location.href = `/admin/customers/${selectedAppointment.estimate?.customer?.id}/documents`;
+                    }}
+                    className="w-full px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300"
+                  >
+                    View Customer Documents Close
                   </button>
                 </div>
-
               </div>
             </div>
           </div>
         )}
-
       </div>
     </div>
   );

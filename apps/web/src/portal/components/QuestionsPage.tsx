@@ -19,7 +19,8 @@ const mockFAQs: FAQ[] = [
   {
     id: "1",
     question: "How do I reset my password?",
-    answer: "Click “Forgot Password” on the login page and follow the email instructions.",
+    answer:
+      "Click “Forgot Password” on the login page and follow the email instructions.",
     tags: ["login", "security"],
   },
   {

@@ -1,58 +1,69 @@
 // scripts/create-admin.ts
-import { prisma } from '@app/shared/prisma';
+import { PrismaClient } from '@prisma/client';
 import * as crypto from 'crypto';
+import * as readline from 'readline';
+
+const prisma = new PrismaClient();
 
 function hashPassword(password: string): string {
   return crypto.createHash('sha256').update(password).digest('hex');
 }
 
-async function createAdminUser() {
+const rl = readline.createInterface({
+  input: process.stdin,
+  output: process.stdout
+});
+
+function question(query: string): Promise<string> {
+  return new Promise((resolve) => {
+    rl.question(query, resolve);
+  });
+}
+
+async function main() {
+  console.log('\n🔐 Create New ADMIN User\n');
+
+  const name = await question('Admin Name: ');
+  const email = await question('Email: ');
+  const password = await question('Password: ');
+
+ if (!name || !email || !password) {
+    console.error('❌ All fields are required');
+    process.exit(1);
+  }
+  
+  
   try {
-    const existingAdmin = await prisma.user.findUnique({
-      where: { email: 'admin@example.com' }
-    });
-
-    if (existingAdmin) {
-      console.log('⚠️  Admin user already exists!');
-      console.log('Email:', existingAdmin.email);
-      console.log('Role:', existingAdmin.role);
-      return;
-    }
-
-    const hashedPassword = hashPassword('admin123');
-    
-    const admin = await prisma.user.create({
+    const user = await prisma.user.create({
       data: {
-        email: 'admin@example.com',
-        passwordHash: hashedPassword,
-        role: 'admin'
-      }
+        email: email.toLowerCase().trim(),
+        passwordHash: hashPassword(password),
+        role: 'admin',
+             }
     });
 
-    console.log('✅ Admin user created successfully!');
-    console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
-    console.log('Email:    admin@example.com');
-    console.log('Password: admin123');
-    console.log('Role:     admin');
-    console.log('ID:      ', admin.id);
-    console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
-    console.log('\n🔐 You can now login at: http://localhost:5173/admin');
-    console.log('\n⚠️  IMPORTANT: Change this password in production!');
-
-  } catch (error) {
-    console.error('❌ Error creating admin user:', error);
-    throw error;
-  } finally {
-    await prisma.$disconnect();
+ console.log('\n✅ Admin user created successfully!');
+    console.log(`   Name: ${name}`);
+    console.log(`   Email: ${email}`);
+    console.log(`   Role: Admin`);
+    console.log(`   ID: ${user.id}\n`);
+  } catch (error: any) {
+    if (error.code === 'P2002') {
+      console.error('\n❌ Error: Email already exists\n');
+    } else {
+      console.error('\n❌ Error creating user:', error.message, '\n');
+    }
+    process.exit(1);
   }
 }
 
-createAdminUser()
-  .then(() => {
-    console.log('\n✨ Done!');
-    process.exit(0);
-  })
-  .catch((error) => {
-    console.error('Failed:', error);
+main()
+  .catch((e) => {
+    console.error(e);
     process.exit(1);
+  })
+  .finally(async () => {
+    rl.close();
+    await prisma.$disconnect();
   });
+   

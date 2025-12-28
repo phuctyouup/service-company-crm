@@ -7,7 +7,7 @@ declare global {
         email: string;
         role: string;
         firstName?: string;
-        lastName?: string
+        lastName?: string;
       };
     }
   }
@@ -38,8 +38,8 @@ export interface Task {
   id: number;
   firstName?: string;
   lastName?: string;
-  title: string;        // ← kept once
-  description: string;  // ← kept once
+  title: string; // ← kept once
+  description: string; // ← kept once
   status: "completed" | "in-progress" | "pending" | "upcoming";
   completedDate?: string;
   dueDate?: string;

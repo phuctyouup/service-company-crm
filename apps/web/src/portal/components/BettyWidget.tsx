@@ -47,7 +47,6 @@ const BettyWidget = ({ customer }: BettyWidgetProps) => {
 
     try {
       const response = await axios.post("http://localhost:3001/betty/chat", {
-
         message: userMessage,
         customerId: customer.id,
       });
@@ -149,9 +148,7 @@ const BettyWidget = ({ customer }: BettyWidgetProps) => {
           <input
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            onKeyPress={(e) =>
-              e.key === "Enter" && !isTyping && handleSend()
-            }
+            onKeyPress={(e) => e.key === "Enter" && !isTyping && handleSend()}
             className="flex-1 border border-gray-300 rounded-full px-4 py-2 text-sm focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
             placeholder="Ask Betty anything..."
             disabled={isTyping}

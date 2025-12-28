@@ -9,7 +9,7 @@ router.get("/", async (req, res) => {
   const prisma: PrismaClient = req.app.locals.prisma;
   const { q } = req.query;
 
-  if (!q || typeof q !== 'string' || q.length < 2) {
+  if (!q || typeof q !== "string" || q.length < 2) {
     return res.json([]);
   }
 
@@ -19,13 +19,13 @@ router.get("/", async (req, res) => {
     const customers = await prisma.customer.findMany({
       where: {
         OR: [
-          { name: { contains: searchTerm, mode: 'insensitive' } },
-          { firstName: { contains: searchTerm, mode: 'insensitive' } },
-          { lastName: { contains: searchTerm, mode: 'insensitive' } },
+          { name: { contains: searchTerm, mode: "insensitive" } },
+          { firstName: { contains: searchTerm, mode: "insensitive" } },
+          { lastName: { contains: searchTerm, mode: "insensitive" } },
           { primaryPhone: { contains: searchTerm } },
-          { email: { contains: searchTerm, mode: 'insensitive' } },
-          { serviceAddress: { contains: searchTerm, mode: 'insensitive' } }
-        ]
+          { email: { contains: searchTerm, mode: "insensitive" } },
+          { serviceAddress: { contains: searchTerm, mode: "insensitive" } },
+        ],
       },
       select: {
         id: true,
@@ -55,10 +55,10 @@ router.get("/", async (req, res) => {
             estimateNumber: true,
             type: true,
             status: true,
-            createdAt: true
+            createdAt: true,
           },
-          orderBy: { createdAt: 'desc' },
-          take: 5
+          orderBy: { createdAt: "desc" },
+          take: 5,
         },
         jobs: {
           select: {
@@ -66,14 +66,14 @@ router.get("/", async (req, res) => {
             jobNumber: true,
             type: true,
             status: true,
-            createdAt: true
+            createdAt: true,
           },
-          orderBy: { createdAt: 'desc' },
-          take: 5
-        }
+          orderBy: { createdAt: "desc" },
+          take: 5,
+        },
       },
       take: 10,
-      orderBy: { createdAt: 'desc' }
+      orderBy: { createdAt: "desc" },
     });
 
     res.json(customers);
